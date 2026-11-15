@@ -2,6 +2,7 @@
 // Formulario controlado que se reutiliza para Crear y para Editar.
 import { useState } from 'react'
 import Alert from '@mui/material/Alert'
+import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
@@ -10,6 +11,7 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
 import { buscarTipo, calcularPrecio, formatoPesos } from '../utils/precio'
+import { BARRIOS } from '../data/barrios'
 
 const vacio = {
   tipo: '',
@@ -19,10 +21,11 @@ const vacio = {
   barrio: '',
   vendedor: '',
   telefono: '',
+  correo: '',
   foto: '',
 }
 
-export default function FormularioPublicacion({ inicial = vacio, precios, textoBoton, onGuardar, onCancelar }) {
+export default function FormularioPublicacion({ inicial = vacio, precios, textoBoton, onGuardar, onCancelar, aviso }) {
   const [form, setForm] = useState({ ...vacio, ...inicial })
   const [errores, setErrores] = useState({})
 
@@ -66,9 +69,10 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
     if (!form.tipo) nuevos.tipo = 'Elige el tipo de material'
     if (form.titulo.trim().length < 4) nuevos.titulo = 'Escribe un título de al menos 4 letras'
     if (!(Number(form.cantidad) > 0)) nuevos.cantidad = 'La cantidad debe ser mayor a 0'
-    if (!form.barrio.trim()) nuevos.barrio = 'Escribe tu barrio o zona'
+    if (!form.barrio) nuevos.barrio = 'Elige tu barrio o municipio'
     if (!form.vendedor.trim()) nuevos.vendedor = 'Escribe tu nombre'
     if (!/^3\d{9}$/.test(form.telefono)) nuevos.telefono = 'Celular de 10 dígitos que empiece por 3'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.correo.trim())) nuevos.correo = 'Escribe un correo válido, ej: nombre@gmail.com'
     setErrores(nuevos)
     return Object.keys(nuevos).length === 0
   }
@@ -76,11 +80,17 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
   const enviar = (e) => {
     e.preventDefault()
     if (!validar()) return
-    onGuardar({ ...form, cantidad: Number(form.cantidad), titulo: form.titulo.trim() })
+    onGuardar({ ...form, cantidad: Number(form.cantidad), titulo: form.titulo.trim(), correo: form.correo.trim() })
   }
 
   const info = buscarTipo(precios, form.tipo)
   const precio = form.tipo ? calcularPrecio(precios, form) : null
+
+  // Si la publicación tiene un barrio que no está en la lista (datos viejos), lo agregamos para no perderlo.
+  const opcionesBarrio = form.barrio && !BARRIOS.some((b) => b.barrio === form.barrio)
+    ? [{ barrio: form.barrio, grupo: 'Otro' }, ...BARRIOS]
+    : BARRIOS
+  const barrioElegido = opcionesBarrio.find((b) => b.barrio === form.barrio) ?? null
 
   return (
     <form onSubmit={enviar} noValidate>
@@ -111,13 +121,30 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
           </ToggleButtonGroup>
         </Stack>
 
+        {/* Desplegable con buscador: barrios de Medellín agrupados por comuna + Valle de Aburrá */}
+        <Autocomplete
+          options={opcionesBarrio}
+          groupBy={(opcion) => opcion.grupo}
+          getOptionLabel={(opcion) => opcion.barrio}
+          isOptionEqualToValue={(opcion, valor) => opcion.barrio === valor.barrio}
+          value={barrioElegido}
+          onChange={(e, opcion) => setForm({ ...form, barrio: opcion?.barrio ?? '' })}
+          noOptionsText="No encontramos ese barrio"
+          renderInput={(params) => (
+            <TextField {...params} label="Barrio o municipio" placeholder="Escribe para buscar, ej: Robledo"
+              error={!!errores.barrio} helperText={errores.barrio} />
+          )}
+        />
+
+        {aviso}
+
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-          <TextField label="Barrio o zona" name="barrio" value={form.barrio} onChange={cambiar}
-            error={!!errores.barrio} helperText={errores.barrio} />
           <TextField label="Tu nombre" name="vendedor" value={form.vendedor} onChange={cambiar}
-            error={!!errores.vendedor} helperText={errores.vendedor} />
+            autoComplete="name" error={!!errores.vendedor} helperText={errores.vendedor} />
+          <TextField label="Correo" name="correo" type="email" value={form.correo} onChange={cambiar}
+            autoComplete="email" error={!!errores.correo} helperText={errores.correo} />
           <TextField label="Celular" name="telefono" value={form.telefono} onChange={cambiar}
-            error={!!errores.telefono} helperText={errores.telefono} />
+            autoComplete="tel" error={!!errores.telefono} helperText={errores.telefono} />
         </Stack>
 
         <div className="subir-foto">

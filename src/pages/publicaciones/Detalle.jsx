@@ -124,6 +124,7 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
                 <h3>Datos para coordinar</h3>
                 <p>👤 Vendedor: {publicacion.vendedor}</p>
                 <p>📞 Celular: {publicacion.telefono}</p>
+                {publicacion.correo && <p>✉️ Correo: {publicacion.correo}</p>}
                 <p>📍 Barrio: {publicacion.barrio}</p>
                 <p>
                   🚚{' '}

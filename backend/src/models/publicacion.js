@@ -26,6 +26,8 @@ const publicacionSchema = new mongoose.Schema(
     barrio: { type: String, required: [true, 'barrio es obligatorio'], trim: true },
     vendedor: { type: String, required: [true, 'vendedor es obligatorio'], trim: true },
     telefono: { type: String, required: [true, 'telefono es obligatorio'], match: [/^3\d{9}$/, 'telefono debe tener 10 dígitos y empezar por 3'] },
+    // Opcional para no romper las publicaciones viejas; si viene, debe tener formato de correo.
+    correo: { type: String, trim: true, lowercase: true, default: '', match: [/^$|^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'correo no válido'] },
     foto: { type: String, default: '' },
     activo: { type: Boolean, default: true },
     estado: { type: String, enum: ['disponible', 'vendido'], default: 'disponible' },
