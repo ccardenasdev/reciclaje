@@ -1,6 +1,6 @@
 // pages/publicaciones/Listado.jsx  ·  Read + Delete (soft delete)
 import { useState } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
@@ -19,7 +19,9 @@ import TarjetaPublicacion from '../../components/TarjetaPublicacion'
 export default function Listado({ items, precios, cargando, error, onEliminar, onRestaurar }) {
   const [errorAccion, setErrorAccion] = useState('')
   const [busqueda, setBusqueda] = useState('')
-  const [tipo, setTipo] = useState('todos')
+  // Si llegamos desde el cubo de Inicio, la URL trae el material: /publicaciones?tipo=Aluminio
+  const [params] = useSearchParams()
+  const [tipo, setTipo] = useState(params.get('tipo') ?? 'todos')
   const [verEliminadas, setVerEliminadas] = useState(false)
   const [aEliminar, setAEliminar] = useState(null) // publicación que se va a eliminar
 
