@@ -1,12 +1,15 @@
 // hooks/useCrud.js
-// Un CRUD en memoria cuyos datos iniciales llegan mediante fetch.
-// Hoy fetch lee un archivo .json; cuando tengamos el backend solo cambia la URL.
+// CRUD con dos modos:
+//  - Si la URL es de la API (empieza por http), cada operación se guarda en MongoDB.
+//  - Si la URL es un .json (ej. /data/precios.json), los cambios quedan solo en memoria.
 import { useEffect, useState } from 'react'
 
 export function useCrud(url) {
   const [items, setItems] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
+
+  const esApi = url.startsWith('http')
 
   // 1. Cargar los datos iniciales al montar el componente.
   useEffect(() => {
@@ -21,8 +24,8 @@ export function useCrud(url) {
         if (!res.ok) throw new Error(`No se pudo cargar ${url} (${res.status})`)
 
         const datos = await res.json()
-        // Nos aseguramos de que cada elemento tenga un id numérico.
-        setItems(datos.map((item, index) => ({ ...item, id: Number(item.id ?? index + 1) })))
+        // Mongo devuelve el id como texto ("6af9..."); el .json como número. Los guardamos siempre como texto.
+        setItems(datos.map((item, index) => ({ ...item, id: String(item.id ?? item._id ?? index + 1) })))
       } catch (e) {
         if (e.name !== 'AbortError') setError(e.message)
       } finally {
@@ -34,19 +37,43 @@ export function useCrud(url) {
     return () => control.abort()
   }, [url])
 
-  // 2. Las operaciones del CRUD (por ahora en memoria).
+  // Hace la petición a la API y devuelve la respuesta (o lanza el mensaje de error del backend).
+  async function pedir(ruta, metodo, cuerpo) {
+    const res = await fetch(ruta, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json' },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    })
+    if (res.status === 204) return null
+    const datos = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(datos.error || `Error ${res.status}`)
+    return datos
+  }
 
-  const crear = (nuevo) => {
-    const id = items.length ? Math.max(...items.map((i) => i.id)) + 1 : 1
-    setItems([...items, { ...nuevo, id }])
+  // 2. Las operaciones del CRUD. Son async: devuelven una promesa.
+
+  const crear = async (nuevo) => {
+    if (esApi) {
+      const guardado = await pedir(url, 'POST', nuevo)
+      const item = { ...guardado, id: String(guardado.id ?? guardado._id) }
+      setItems((actuales) => [item, ...actuales])
+      return item.id
+    }
+    const id = String(items.length ? Math.max(...items.map((i) => Number(i.id))) + 1 : 1)
+    setItems((actuales) => [...actuales, { ...nuevo, id }])
     return id
   }
 
-  const actualizar = (id, datos) =>
-    setItems(items.map((item) => (item.id === id ? { ...item, ...datos } : item)))
+  const actualizar = async (id, datos) => {
+    if (esApi) await pedir(`${url}/${id}`, 'PUT', datos)
+    setItems((actuales) => actuales.map((item) => (item.id === id ? { ...item, ...datos } : item)))
+  }
 
   // Soft delete: no borramos el registro, solo lo marcamos como inactivo.
-  const eliminar = (id) => actualizar(id, { activo: false })
+  const eliminar = async (id) => {
+    if (esApi) await pedir(`${url}/${id}`, 'DELETE')
+    setItems((actuales) => actuales.map((item) => (item.id === id ? { ...item, activo: false } : item)))
+  }
 
   // Para recuperar algo que se eliminó por error.
   const restaurar = (id) => actualizar(id, { activo: true })

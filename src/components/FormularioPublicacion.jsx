@@ -40,12 +40,24 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
     setForm({ ...form, tipo, unidad })
   }
 
-  // Leemos la foto como texto (dataURL) para poder mostrarla sin backend.
+  // Leemos la foto como texto (dataURL) y la achicamos a máximo 1000 px en JPG,
+  // porque una foto de celular (3-5 MB) pasaría el límite de 2 MB del backend.
   const cambiarFoto = (e) => {
     const archivo = e.target.files[0]
     if (!archivo) return
     const lector = new FileReader()
-    lector.onload = () => setForm((actual) => ({ ...actual, foto: lector.result }))
+    lector.onload = () => {
+      const imagen = new Image()
+      imagen.onload = () => {
+        const escala = Math.min(1, 1000 / Math.max(imagen.width, imagen.height))
+        const lienzo = document.createElement('canvas')
+        lienzo.width = Math.round(imagen.width * escala)
+        lienzo.height = Math.round(imagen.height * escala)
+        lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height)
+        setForm((actual) => ({ ...actual, foto: lienzo.toDataURL('image/jpeg', 0.7) }))
+      }
+      imagen.src = lector.result
+    }
     lector.readAsDataURL(archivo)
   }
 

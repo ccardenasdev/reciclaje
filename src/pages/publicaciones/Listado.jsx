@@ -1,6 +1,7 @@
 // pages/publicaciones/Listado.jsx  ·  Read + Delete (soft delete)
 import { useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
+import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
@@ -16,6 +17,7 @@ import EstadoCarga from '../../components/EstadoCarga'
 import TarjetaPublicacion from '../../components/TarjetaPublicacion'
 
 export default function Listado({ items, precios, cargando, error, onEliminar, onRestaurar }) {
+  const [errorAccion, setErrorAccion] = useState('')
   const [busqueda, setBusqueda] = useState('')
   const [tipo, setTipo] = useState('todos')
   const [verEliminadas, setVerEliminadas] = useState(false)
@@ -36,8 +38,11 @@ export default function Listado({ items, precios, cargando, error, onEliminar, o
         p.vendedor.toLowerCase().includes(texto),
     )
 
+  // Si el backend falla al eliminar o restaurar, mostramos el mensaje arriba del listado.
+  const conAviso = (accion) => (id) => accion(id).then(() => setErrorAccion('')).catch((e) => setErrorAccion(e.message))
+
   const confirmarEliminar = () => {
-    onEliminar(aEliminar.id)
+    conAviso(onEliminar)(aEliminar.id)
     setAEliminar(null)
   }
 
@@ -52,6 +57,8 @@ export default function Listado({ items, precios, cargando, error, onEliminar, o
           + Nueva publicación
         </Button>
       </div>
+
+      {errorAccion && <Alert severity="error" sx={{ mb: 2 }}>{errorAccion}</Alert>}
 
       <div className="filtros">
         <TextField label="Buscar por título, barrio o vendedor" value={busqueda}
@@ -80,7 +87,7 @@ export default function Listado({ items, precios, cargando, error, onEliminar, o
         <div className="grid-tarjetas">
           {visibles.map((p) => (
             <TarjetaPublicacion key={p.id} publicacion={p} precios={precios}
-              onEliminar={setAEliminar} onRestaurar={onRestaurar} />
+              onEliminar={setAEliminar} onRestaurar={conAviso(onRestaurar)} />
           ))}
         </div>
       )}

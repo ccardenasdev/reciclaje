@@ -24,7 +24,7 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
 
   if (cargando) return <EstadoCarga cargando />
 
-  const publicacion = items.find((p) => p.id === Number(id))
+  const publicacion = items.find((p) => p.id === id)
   if (!publicacion || !publicacion.activo) return <NoEncontrada />
 
   const info = buscarTipo(precios, publicacion.tipo)
@@ -35,7 +35,10 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
   // Ordenamos las ofertas de mayor a menor precio (sin cambiar el arreglo original).
   const ordenadas = [...publicacion.ofertas].sort((a, b) => b.precio - a.precio)
 
-  const agregarOferta = (e) => {
+  // Si el backend responde con error, lo mostramos en la alerta del formulario.
+  const guardar = (datos) => onActualizar(publicacion.id, datos).catch((e) => setError(e.message))
+
+  const agregarOferta = async (e) => {
     e.preventDefault()
     if (!oferta.comprador.trim()) return setError('Escribe el nombre del comprador')
     if (!(Number(oferta.precio) > 0)) return setError('El precio debe ser mayor a 0')
@@ -44,15 +47,19 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
 
     const idOferta = publicacion.ofertas.length ? Math.max(...publicacion.ofertas.map((o) => o.id)) + 1 : 1
     const nueva = { ...oferta, id: idOferta, comprador: oferta.comprador.trim(), precio: Number(oferta.precio) }
-    onActualizar(publicacion.id, { ofertas: [...publicacion.ofertas, nueva] })
-    setOferta(ofertaVacia)
-    setError('')
+    try {
+      await onActualizar(publicacion.id, { ofertas: [...publicacion.ofertas, nueva] })
+      setOferta(ofertaVacia)
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   const elegirOferta = (elegida) =>
-    onActualizar(publicacion.id, { estado: 'vendido', ofertaElegida: elegida })
+    guardar({ estado: 'vendido', ofertaElegida: elegida })
 
-  const deshacer = () => onActualizar(publicacion.id, { estado: 'disponible', ofertaElegida: null })
+  const deshacer = () => guardar({ estado: 'disponible', ofertaElegida: null })
 
   return (
     <section>

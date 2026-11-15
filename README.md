@@ -65,3 +65,13 @@ src/
 
 Los datos viven en `App.jsx` (que no se desmonta) y se cargan una vez con `fetch` dentro de `useEffect`.
 Cuando exista el backend, solo hay que cambiar la URL de `useCrud`.
+
+## Backend (Express + MongoDB)
+
+El backend está en la carpeta `backend/`.
+
+1. En `backend/`, copia `.env.example` como `.env` y pon tu `MONGO_URI` de MongoDB Atlas.
+2. `cd backend` → `npm install` → `npm run seed` (carga los datos de ejemplo, solo la primera vez) → `npm run dev`.
+3. En la raíz del proyecto, copia `.env.example` como `.env.local` (`VITE_API_URL=http://localhost:3000`) y corre `yarn dev`.
+
+Sin `.env.local`, el frontend sigue funcionando con `public/data/publicaciones.json` (así funciona hoy en Vercel).
