@@ -1,0 +1,95 @@
+[
+  {
+    "id": 1,
+    "tipo": "Cartón",
+    "titulo": "Cajas de cartón de mudanza",
+    "cantidad": 35,
+    "unidad": "kg",
+    "barrio": "Robledo",
+    "vendedor": "Doña Marta",
+    "telefono": "3001234567",
+    "foto": "",
+    "activo": true,
+    "estado": "disponible",
+    "ofertas": [
+      { "id": 1, "comprador": "Acopio El Progreso", "precio": 16000, "recoge": true, "verificado": true },
+      { "id": 2, "comprador": "Recicladora La 80", "precio": 14500, "recoge": false, "verificado": false }
+    ]
+  },
+  {
+    "id": 2,
+    "tipo": "Plástico PET",
+    "titulo": "Botellas PET limpias y aplastadas",
+    "cantidad": 12,
+    "unidad": "kg",
+    "barrio": "Belén",
+    "vendedor": "Andrés Gómez",
+    "telefono": "3109876543",
+    "foto": "",
+    "activo": true,
+    "estado": "disponible",
+    "ofertas": [
+      { "id": 1, "comprador": "Filamentos 3D Medellín", "precio": 15000, "recoge": true, "verificado": false }
+    ]
+  },
+  {
+    "id": 3,
+    "tipo": "Tapas plásticas",
+    "titulo": "Tapas de colores separadas",
+    "cantidad": 4,
+    "unidad": "bolsas",
+    "barrio": "Manrique",
+    "vendedor": "Luz Dary",
+    "telefono": "3015558899",
+    "foto": "",
+    "activo": true,
+    "estado": "disponible",
+    "ofertas": []
+  },
+  {
+    "id": 4,
+    "tipo": "Aparato para reutilizar",
+    "titulo": "Lavadora que no centrifuga (sirve para repuestos)",
+    "cantidad": 1,
+    "unidad": "unidades",
+    "barrio": "Laureles",
+    "vendedor": "Camilo Restrepo",
+    "telefono": "3204443322",
+    "foto": "",
+    "activo": true,
+    "estado": "disponible",
+    "ofertas": [
+      { "id": 1, "comprador": "Taller Reparamos Ya", "precio": 120000, "recoge": true, "verificado": true }
+    ]
+  },
+  {
+    "id": 5,
+    "tipo": "Aluminio",
+    "titulo": "Latas de gaseosa",
+    "cantidad": 6,
+    "unidad": "kg",
+    "barrio": "Castilla",
+    "vendedor": "Recicladora Paola",
+    "telefono": "3157772211",
+    "foto": "",
+    "activo": true,
+    "estado": "disponible",
+    "ofertas": []
+  },
+  {
+    "id": 6,
+    "tipo": "Electrónicos",
+    "titulo": "Computadores viejos de oficina",
+    "cantidad": 40,
+    "unidad": "kg",
+    "barrio": "El Poblado",
+    "vendedor": "Papelería La Esquina",
+    "telefono": "3046661100",
+    "foto": "",
+    "activo": true,
+    "estado": "disponible",
+    "ofertas": [
+      { "id": 1, "comprador": "EcoTec Gestión RAEE", "precio": 200000, "recoge": true, "verificado": true }
+    ]
+  }
+]

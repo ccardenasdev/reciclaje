@@ -1,0 +1,13 @@
+[
+  { "tipo": "Cartón", "icono": "📦", "precioKilo": 450, "categoria": "material" },
+  { "tipo": "Papel de archivo", "icono": "📄", "precioKilo": 600, "categoria": "material" },
+  { "tipo": "Plástico PET", "icono": "🧴", "precioKilo": 1200, "categoria": "material" },
+  { "tipo": "Tapas plásticas", "icono": "🔵", "precioKilo": 1500, "categoria": "material" },
+  { "tipo": "Vidrio", "icono": "🍾", "precioKilo": 150, "categoria": "material" },
+  { "tipo": "Aluminio", "icono": "🥫", "precioKilo": 4000, "categoria": "material" },
+  { "tipo": "Chatarra (metal)", "icono": "🔩", "precioKilo": 900, "categoria": "material" },
+  { "tipo": "Cobre", "icono": "🟠", "precioKilo": 28000, "categoria": "material" },
+  { "tipo": "Electrónicos", "icono": "💻", "precioKilo": 0, "categoria": "especial" },
+  { "tipo": "Residuos hospitalarios", "icono": "🏥", "precioKilo": 0, "categoria": "especial" },
+  { "tipo": "Aparato para reutilizar", "icono": "🔌", "precioKilo": 0, "categoria": "aparato" }
+]

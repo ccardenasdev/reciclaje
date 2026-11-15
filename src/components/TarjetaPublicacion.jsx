@@ -1,0 +1,100 @@
+// components/TarjetaPublicacion.jsx
+// Tarjeta de una publicación. Recibe todo por props y avisa con funciones.
+import { Link as RouterLink } from 'react-router-dom'
+import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
+import Stack from '@mui/material/Stack'
+
+import Tarjeta3D from './Tarjeta3D'
+import { buscarTipo, calcularPrecio, formatoPesos, textoCantidad } from '../utils/precio'
+
+export default function TarjetaPublicacion({ publicacion, precios, onEliminar, onRestaurar }) {
+  const info = buscarTipo(precios, publicacion.tipo)
+  const precio = calcularPrecio(precios, publicacion)
+  const esEspecial = info?.categoria === 'especial'
+  const vendido = publicacion.estado === 'vendido'
+
+  return (
+    <Tarjeta3D className={!publicacion.activo ? 'tarjeta-inactiva' : ''}>
+      <div className="tarjeta-foto">
+        {publicacion.foto ? (
+          <img src={publicacion.foto} alt={publicacion.titulo} />
+        ) : (
+          <span className="tarjeta-icono flotar">{info?.icono ?? '♻️'}</span>
+        )}
+
+        <div className="tarjeta-etiquetas">
+          <Chip size="small" label={publicacion.tipo} className="chip-tipo" />
+          {esEspecial && <Chip size="small" label="Solo verificados" color="warning" />}
+          {vendido && <Chip size="small" label="Vendido" color="secondary" />}
+          {!publicacion.activo && <Chip size="small" label="Eliminado" color="error" />}
+        </div>
+      </div>
+
+      <div className="tarjeta-cuerpo">
+        <h3 className="tarjeta-titulo">{publicacion.titulo}</h3>
+        <p className="tarjeta-datos">
+          ⚖️ {textoCantidad(publicacion.cantidad, publicacion.unidad)} · 📍 {publicacion.barrio}
+        </p>
+        <p className="tarjeta-datos">👤 {publicacion.vendedor}</p>
+
+        <div className="tarjeta-precio">
+          {precio !== null ? (
+            <>
+              <small>Precio estimado</small>
+              <strong>{formatoPesos(precio)}</strong>
+            </>
+          ) : (
+            <>
+              <small>Sin precio por kilo</small>
+              <strong className="texto-oferta">Ofertan directo</strong>
+            </>
+          )}
+          <span className="contador-ofertas">
+            {publicacion.ofertas.length} {publicacion.ofertas.length === 1 ? 'oferta' : 'ofertas'}
+          </span>
+        </div>
+
+        {publicacion.activo ? (
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="contained"
+              size="small"
+              className="boton-3d"
+              component={RouterLink}
+              to={`/publicaciones/${publicacion.id}`}
+              sx={{ flex: 1 }}
+            >
+              Ver ofertas
+            </Button>
+            <Button
+              variant="outlined"
+              size="small"
+              component={RouterLink}
+              to={`/publicaciones/editar/${publicacion.id}`}
+            >
+              Editar
+            </Button>
+            <Button
+              variant="outlined"
+              size="small"
+              color="error"
+              onClick={() => onEliminar(publicacion)}
+            >
+              Eliminar
+            </Button>
+          </Stack>
+        ) : (
+          <Button
+            variant="outlined"
+            size="small"
+            fullWidth
+            onClick={() => onRestaurar(publicacion.id)}
+          >
+            Restaurar publicación
+          </Button>
+        )}
+      </div>
+    </Tarjeta3D>
+  )
+}
