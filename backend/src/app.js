@@ -2,10 +2,13 @@ import express from 'express'
 import cors from 'cors'
 import 'dotenv/config'
 
-import { conectarBD } from './db.js'
 import publicacionesRoutes from './routes/publicaciones.routes.js'
+import { logger } from './middlewares/logger.js'
 
 const app = express()
+
+// Muestra cada petición en la terminal (va primero para que registre todas, incluso las que fallan).
+app.use(logger)
 
 // Quién puede llamar a la API desde el navegador.
 const permitidos = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173').split(',').map((o) => o.trim())
@@ -28,7 +31,5 @@ app.use((error, req, res, next) => {
   res.status(500).json({ error: 'Error interno' })
 })
 
-const PORT = process.env.PORT || 3000
-
-await conectarBD()
-app.listen(PORT, () => console.log(`Servidor escuchando en el puerto ${PORT}`))
+// app.js solo arma la aplicación; server.js la conecta a la BD y la prende.
+export default app

@@ -1,5 +1,7 @@
+// controllers/publicaciones.controller.js
+// Recibe la petición, valida lo que llega y responde. Los datos los maneja el servicio.
 import mongoose from 'mongoose'
-import { Publicacion } from '../models/publicacion.js'
+import * as service from '../services/publicaciones.service.js'
 
 // Campos que el cliente NO puede cambiar por su cuenta.
 const PROTEGIDOS = ['_id', 'createdAt', 'updatedAt', '__v']
@@ -12,7 +14,7 @@ function limpiar(body = {}) {
   return datos
 }
 
-// Un id con formato raro responde 400, nunca 500 (diapositiva 22).
+// Un id con formato raro responde 400, nunca 500.
 function idValido(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     res.status(400).json({ error: 'El id no tiene un formato válido' })
@@ -39,8 +41,7 @@ export async function listar(req, res, next) {
   try {
     const filtro = {}
     if (req.query.activo !== undefined) filtro.activo = req.query.activo === 'true'
-    const publicaciones = await Publicacion.find(filtro).sort({ createdAt: -1 })
-    res.json(publicaciones)
+    res.json(await service.listar(filtro))
   } catch (error) {
     next(error)
   }
@@ -50,7 +51,7 @@ export async function listar(req, res, next) {
 export async function obtener(req, res, next) {
   if (!idValido(req, res)) return
   try {
-    const publicacion = await Publicacion.findById(req.params.id)
+    const publicacion = await service.buscarPorId(req.params.id)
     if (!publicacion) return res.status(404).json({ error: 'Publicación no encontrada' })
     res.json(publicacion)
   } catch (error) {
@@ -64,8 +65,7 @@ export async function crear(req, res, next) {
     if (!req.body || Object.keys(req.body).length === 0) {
       return res.status(400).json({ error: 'El cuerpo de la petición está vacío' })
     }
-    const datos = { ...limpiar(req.body), activo: true, estado: 'disponible', ofertas: [], ofertaElegida: null }
-    const nueva = await Publicacion.create(datos)
+    const nueva = await service.crear(limpiar(req.body))
     res.status(201).json(nueva)
   } catch (error) {
     responderError(error, res, next)
@@ -76,10 +76,7 @@ export async function crear(req, res, next) {
 export async function actualizar(req, res, next) {
   if (!idValido(req, res)) return
   try {
-    const publicacion = await Publicacion.findByIdAndUpdate(req.params.id, limpiar(req.body), {
-      new: true,
-      runValidators: true,
-    })
+    const publicacion = await service.actualizar(req.params.id, limpiar(req.body))
     if (!publicacion) return res.status(404).json({ error: 'Publicación no encontrada' })
     res.json(publicacion)
   } catch (error) {
@@ -91,7 +88,7 @@ export async function actualizar(req, res, next) {
 export async function eliminar(req, res, next) {
   if (!idValido(req, res)) return
   try {
-    const publicacion = await Publicacion.findByIdAndUpdate(req.params.id, { activo: false }, { new: true })
+    const publicacion = await service.desactivar(req.params.id)
     if (!publicacion) return res.status(404).json({ error: 'Publicación no encontrada' })
     res.status(204).send()
   } catch (error) {
