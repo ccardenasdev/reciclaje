@@ -8,6 +8,7 @@ import { API } from './utils/api'
 
 import Inicio from './pages/Inicio'
 import Precios from './pages/Precios'
+import Reglas from './pages/Reglas'
 import NoEncontrada from './pages/NoEncontrada'
 
 import Ingresar from './pages/cuenta/Ingresar'
@@ -40,6 +41,11 @@ export default function App() {
         <Route
           path="precios"
           element={<Precios items={precios.items} cargando={precios.cargando} error={precios.error} />}
+        />
+
+        <Route
+          path="reglas"
+          element={<Reglas precios={precios.items} cargando={precios.cargando} error={precios.error} />}
         />
 
         <Route path="ingresar" element={<Ingresar />} />

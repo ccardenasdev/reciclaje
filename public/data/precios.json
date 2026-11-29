@@ -1,13 +1,15 @@
 [
-  { "tipo": "Cartón", "icono": "📦", "precioKilo": 450, "categoria": "material" },
-  { "tipo": "Papel de archivo", "icono": "📄", "precioKilo": 600, "categoria": "material" },
-  { "tipo": "Plástico PET", "icono": "🧴", "precioKilo": 1200, "categoria": "material" },
-  { "tipo": "Tapas plásticas", "icono": "🔵", "precioKilo": 1500, "categoria": "material" },
-  { "tipo": "Vidrio", "icono": "🍾", "precioKilo": 150, "categoria": "material" },
-  { "tipo": "Aluminio", "icono": "🥫", "precioKilo": 4000, "categoria": "material" },
-  { "tipo": "Chatarra (metal)", "icono": "🔩", "precioKilo": 900, "categoria": "material" },
-  { "tipo": "Cobre", "icono": "🟠", "precioKilo": 28000, "categoria": "material" },
-  { "tipo": "Electrónicos", "icono": "💻", "precioKilo": 0, "categoria": "especial" },
-  { "tipo": "Residuos hospitalarios", "icono": "🏥", "precioKilo": 0, "categoria": "especial" },
-  { "tipo": "Aparato para reutilizar", "icono": "🔌", "precioKilo": 0, "categoria": "aparato" }
+  { "tipo": "Cartón", "icono": "📦", "precioKilo": 450, "categoria": "material", "nivelPermiso": "libre", "unidad": "kg", "permisoCompra": null, "permisoVentaEmpresa": null },
+  { "tipo": "Papel de archivo", "icono": "📄", "precioKilo": 600, "categoria": "material", "nivelPermiso": "libre", "unidad": "kg", "permisoCompra": null, "permisoVentaEmpresa": null },
+  { "tipo": "Plástico PET", "icono": "🧴", "precioKilo": 1200, "categoria": "material", "nivelPermiso": "libre", "unidad": "kg", "permisoCompra": null, "permisoVentaEmpresa": null },
+  { "tipo": "Tapas plásticas", "icono": "🔵", "precioKilo": 1500, "categoria": "material", "nivelPermiso": "libre", "unidad": "kg", "permisoCompra": null, "permisoVentaEmpresa": null },
+  { "tipo": "Vidrio", "icono": "🍾", "precioKilo": 150, "categoria": "material", "nivelPermiso": "libre", "unidad": "kg", "permisoCompra": null, "permisoVentaEmpresa": null },
+  { "tipo": "Aluminio", "icono": "🥫", "precioKilo": 4000, "categoria": "material", "nivelPermiso": "libre", "unidad": "kg", "permisoCompra": null, "permisoVentaEmpresa": null },
+  { "tipo": "Chatarra (metal)", "icono": "🔩", "precioKilo": 900, "categoria": "material", "nivelPermiso": "libre", "unidad": "kg", "permisoCompra": null, "permisoVentaEmpresa": null },
+  { "tipo": "Cobre", "icono": "🟠", "precioKilo": 28000, "categoria": "material", "nivelPermiso": "libre", "unidad": "kg", "permisoCompra": null, "permisoVentaEmpresa": null },
+  { "tipo": "Aparato para reutilizar", "icono": "🔌", "precioKilo": 0, "categoria": "aparato", "nivelPermiso": "libre", "unidad": "unidades", "permisoCompra": null, "permisoVentaEmpresa": null },
+  { "tipo": "Electrónicos", "icono": "💻", "precioKilo": 0, "categoria": "especial", "nivelPermiso": "verificado", "unidad": "kg", "permisoCompra": "registro_gestor_raee", "permisoVentaEmpresa": null },
+  { "tipo": "Aceite de cocina usado", "icono": "🫗", "precioKilo": 0, "categoria": "especial", "nivelPermiso": "verificado", "unidad": "litros", "permisoCompra": "inscripcion_gestor_acu", "permisoVentaEmpresa": "inscripcion_generador_acu" },
+  { "tipo": "Aceite de motor usado", "icono": "🛢️", "precioKilo": 0, "categoria": "especial", "nivelPermiso": "recoleccion", "unidad": "litros", "permisoCompra": "permiso_acopiador_aceite_usado", "permisoVentaEmpresa": null },
+  { "tipo": "Residuos hospitalarios", "icono": "🏥", "precioKilo": 0, "categoria": "especial", "nivelPermiso": "recoleccion", "unidad": "kg", "permisoCompra": "licencia_ambiental", "permisoVentaEmpresa": "registro_generador_respel" }
 ]

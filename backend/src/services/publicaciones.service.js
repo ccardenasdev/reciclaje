@@ -44,15 +44,16 @@ export function desactivar(publicacion) {
   return publicacion.save()
 }
 
-export function agregarOferta(publicacion, usuario, { precio, recoge }) {
+export function agregarOferta(publicacion, usuario, { precio, fechaPropuesta = null, recoge }) {
   const siguiente = publicacion.ofertas.reduce((max, o) => Math.max(max, o.id), 0) + 1
   publicacion.ofertas.push({
     id: siguiente,
     compradorId: usuario.id,
     comprador: usuario.tipoPersona === 'empresa' && usuario.razonSocial ? usuario.razonSocial : usuario.nombre,
     precio,
+    fechaPropuesta,
     recoge: recoge !== false,
-    verificado: usuario.nivelVerificacion !== 'basico',
+    verificado: usuario.nivelVerificacion !== 'basico' || usuario.permisos.length > 0,
   })
   return publicacion.save()
 }

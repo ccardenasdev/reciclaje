@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link as RouterLink } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
 import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
@@ -8,8 +9,10 @@ import TextField from '@mui/material/TextField'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
-import { buscarTipo, calcularPrecio, formatoPesos } from '../utils/precio'
+import HojaPreparacion from './HojaPreparacion'
 import { BARRIOS } from '../data/barrios'
+import { faltaParaVender, NOMBRE_PERMISO } from '../utils/permisos'
+import { buscarTipo, calcularPrecio, formatoPesos } from '../utils/precio'
 
 const vacio = {
   tipo: '',
@@ -20,7 +23,7 @@ const vacio = {
   foto: '',
 }
 
-export default function FormularioPublicacion({ inicial = vacio, precios, textoBoton, onGuardar, onCancelar, aviso }) {
+export default function FormularioPublicacion({ inicial = vacio, precios, usuario, textoBoton, onGuardar, onCancelar, aviso }) {
   const [form, setForm] = useState({ ...vacio, ...inicial })
   const [errores, setErrores] = useState({})
 
@@ -32,7 +35,9 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
   const cambiarTipo = (e) => {
     const tipo = e.target.value
     const info = buscarTipo(precios, tipo)
-    const unidad = info?.categoria === 'aparato' ? 'unidades' : form.unidad === 'unidades' ? 'kg' : form.unidad
+    const unidad = ['unidades', 'litros'].includes(info?.unidad)
+      ? info.unidad
+      : ['unidades', 'litros'].includes(form.unidad) ? 'kg' : form.unidad
     setForm({ ...form, tipo, unidad })
   }
 
@@ -73,6 +78,7 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
   }
 
   const info = buscarTipo(precios, form.tipo)
+  const faltaVender = form.tipo ? faltaParaVender(precios, usuario, form.tipo) : null
   const precio = form.tipo ? calcularPrecio(precios, form) : null
 
   const opcionesBarrio = form.barrio && !BARRIOS.some((b) => b.barrio === form.barrio)
@@ -103,9 +109,15 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
           <ToggleButtonGroup exclusive color="primary" value={form.unidad}
             onChange={(e, valor) => valor && setForm({ ...form, unidad: valor })}
             sx={{ flexShrink: 0, height: 56 }}>
-            <ToggleButton value="kg">Kilos</ToggleButton>
-            <ToggleButton value="bolsas">Bolsas</ToggleButton>
-            <ToggleButton value="unidades">Unidades</ToggleButton>
+            {info?.unidad === 'litros' ? (
+              <ToggleButton value="litros">Litros</ToggleButton>
+            ) : (
+              [
+                <ToggleButton key="kg" value="kg">Kilos</ToggleButton>,
+                <ToggleButton key="bolsas" value="bolsas">Bolsas</ToggleButton>,
+                <ToggleButton key="unidades" value="unidades">Unidades</ToggleButton>,
+              ]
+            )}
           </ToggleButtonGroup>
         </Stack>
 
@@ -138,7 +150,9 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
 
         {form.tipo && (
           <div className="precio-vivo">
-            {precio !== null ? (
+            {info?.nivelPermiso === 'recoleccion' ? (
+              <span>Solicitud de recolección: no hay precio por kilo. Un gestor autorizado la acepta y propone la fecha.</span>
+            ) : precio !== null ? (
               <>
                 <span>Precio estimado según la tabla de referencia</span>
                 <strong>{formatoPesos(precio)}</strong>
@@ -150,15 +164,28 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
           </div>
         )}
 
-        {info?.categoria === 'especial' && (
-          <Alert severity="warning">
-            Este es un material especial o peligroso: solo compradores verificados con licencia podrán ofertar.
+        {info?.nivelPermiso && info.nivelPermiso !== 'libre' && (
+          <Alert severity={info.nivelPermiso === 'recoleccion' ? 'error' : 'warning'}>
+            {info.nivelPermiso === 'recoleccion'
+              ? `Esto no se vende: se entrega seguro. Solo lo recoge quien tenga ${NOMBRE_PERMISO[info.permisoCompra]}.`
+              : `Solo pueden comprarlo usuarios con ${NOMBRE_PERMISO[info.permisoCompra]} aprobado.`}
+            {info.permisoVentaEmpresa && ` Si publicas como empresa necesitas ${NOMBRE_PERMISO[info.permisoVentaEmpresa]}.`}
           </Alert>
         )}
 
+        {faltaVender && (
+          <Alert severity="error" action={
+            <Button color="inherit" size="small" component={RouterLink} to="/panel/documentos">Subir documento</Button>
+          }>
+            Te falta: {NOMBRE_PERMISO[faltaVender]} aprobado.
+          </Alert>
+        )}
+
+        {form.tipo && <HojaPreparacion tipo={form.tipo} />}
+
         <Stack direction="row" spacing={2} sx={{ justifyContent: 'flex-end' }}>
           <Button onClick={onCancelar}>Cancelar</Button>
-          <Button type="submit" variant="contained" className="boton-3d">
+          <Button type="submit" variant="contained" className="boton-3d" disabled={Boolean(faltaVender)}>
             {textoBoton}
           </Button>
         </Stack>

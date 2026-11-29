@@ -1,16 +1,15 @@
 import mongoose from 'mongoose'
+import { TIPOS, modalidadDe } from '../data/materiales.js'
 
-export const TIPOS = [
-  'Cartón', 'Papel de archivo', 'Plástico PET', 'Tapas plásticas', 'Vidrio', 'Aluminio',
-  'Chatarra (metal)', 'Cobre', 'Electrónicos', 'Residuos hospitalarios', 'Aparato para reutilizar',
-]
+export { TIPOS }
 
 const ofertaSchema = new mongoose.Schema(
   {
     id: { type: Number, required: true },
     compradorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', default: null },
     comprador: { type: String, required: [true, 'comprador es obligatorio'], trim: true },
-    precio: { type: Number, required: [true, 'precio es obligatorio'], min: [1, 'el precio debe ser mayor a 0'] },
+    precio: { type: Number, default: 0, min: [0, 'el precio no puede ser negativo'] },
+    fechaPropuesta: { type: Date, default: null },
     recoge: { type: Boolean, default: true },
     verificado: { type: Boolean, default: false },
   },
@@ -22,7 +21,7 @@ const publicacionSchema = new mongoose.Schema(
     tipo: { type: String, required: [true, 'tipo es obligatorio'], enum: { values: TIPOS, message: 'tipo no válido' } },
     titulo: { type: String, required: [true, 'titulo es obligatorio'], trim: true, minlength: [4, 'titulo debe tener al menos 4 letras'] },
     cantidad: { type: Number, required: [true, 'cantidad es obligatoria'], min: [0.01, 'cantidad debe ser mayor a 0'] },
-    unidad: { type: String, enum: { values: ['kg', 'bolsas', 'unidades'], message: 'unidad no válida' }, default: 'kg' },
+    unidad: { type: String, enum: { values: ['kg', 'bolsas', 'unidades', 'litros'], message: 'unidad no válida' }, default: 'kg' },
     barrio: { type: String, required: [true, 'barrio es obligatorio'], trim: true },
     vendedorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', default: null },
     vendedor: { type: String, required: [true, 'vendedor es obligatorio'], trim: true },
@@ -31,6 +30,7 @@ const publicacionSchema = new mongoose.Schema(
     foto: { type: String, default: '' },
     activo: { type: Boolean, default: true },
     estado: { type: String, enum: ['disponible', 'vendido'], default: 'disponible' },
+    modalidad: { type: String, enum: ['venta', 'recoleccion'], default: 'venta' },
     ofertas: { type: [ofertaSchema], default: [] },
     ofertaElegida: { type: ofertaSchema, default: null },
   },
@@ -38,6 +38,8 @@ const publicacionSchema = new mongoose.Schema(
 )
 
 publicacionSchema.pre('validate', function () {
+  // La modalidad sale del material: el cliente no la puede elegir.
+  this.modalidad = modalidadDe(this.tipo)
   if (this.estado === 'vendido' && !this.ofertaElegida) {
     this.invalidate('ofertaElegida', 'ofertaElegida es obligatoria cuando la publicación está vendida')
   }

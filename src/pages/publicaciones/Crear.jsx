@@ -5,6 +5,7 @@ import Paper from '@mui/material/Paper'
 
 import FormularioPublicacion from '../../components/FormularioPublicacion'
 import { useSesion } from '../../context/sesion'
+import { buscarTipo } from '../../utils/precio'
 
 export default function Crear({ precios, onCrear }) {
   const navigate = useNavigate()
@@ -13,6 +14,8 @@ export default function Crear({ precios, onCrear }) {
   const [error, setError] = useState('')
 
   const tipoInicial = precios.some((p) => p.tipo === params.get('tipo')) ? params.get('tipo') : ''
+  const unidadMaterial = buscarTipo(precios, tipoInicial)?.unidad
+  const unidadInicial = ['unidades', 'litros'].includes(unidadMaterial) ? unidadMaterial : 'kg'
 
   const guardar = async (datos) => {
     try {
@@ -30,7 +33,7 @@ export default function Crear({ precios, onCrear }) {
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       <Paper className="panel-vidrio" sx={{ p: { xs: 2.5, sm: 4 } }}>
-        <FormularioPublicacion key={tipoInicial} inicial={{ tipo: tipoInicial, barrio: usuario?.barrio ?? '' }}
+        <FormularioPublicacion key={tipoInicial} inicial={{ tipo: tipoInicial, unidad: unidadInicial, barrio: usuario?.barrio ?? '' }}
           precios={precios} usuario={usuario} textoBoton="Publicar"
           onGuardar={guardar} onCancelar={() => navigate('/publicaciones')}
           aviso={usuario && (

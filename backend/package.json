@@ -7,7 +7,8 @@
     "dev": "node --watch server.js",
     "start": "node server.js",
     "seed": "node src/seed.js",
-    "crear-admin": "node src/scripts/crearAdmin.js"
+    "crear-admin": "node src/scripts/crearAdmin.js",
+    "test": "node --test \"src/pruebas/**/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

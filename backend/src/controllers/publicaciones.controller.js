@@ -1,8 +1,9 @@
+import { modalidadDe, puedeComprar, puedeVender } from '../data/materiales.js'
 import * as service from '../services/publicaciones.service.js'
 import { idValido, limpiar, responderError } from '../utils/http.js'
 
 // Estos campos solo cambian por sus propias rutas (ofertas, trato) o salen de la cuenta del usuario.
-const NO_EDITABLES = ['vendedorId', 'vendedor', 'telefono', 'correo', 'ofertas', 'ofertaElegida', 'estado']
+const NO_EDITABLES = ['vendedorId', 'vendedor', 'telefono', 'correo', 'ofertas', 'ofertaElegida', 'estado', 'modalidad']
 
 function soloEditables(body) {
   const datos = limpiar(body)
@@ -51,7 +52,10 @@ export async function crear(req, res, next) {
     if (!req.body || Object.keys(req.body).length === 0) {
       return res.status(400).json({ error: 'El cuerpo de la petición está vacío' })
     }
-    const nueva = await service.crear(soloEditables(req.body), req.usuario)
+    const datos = soloEditables(req.body)
+    const regla = puedeVender(req.usuario, datos.tipo)
+    if (datos.tipo && !regla.permitido) return res.status(403).json({ error: regla.mensaje, falta: regla.falta })
+    const nueva = await service.crear(datos, req.usuario)
     res.status(201).json(service.ocultarContacto(nueva, req.usuario))
   } catch (error) {
     responderError(error, res, next)
@@ -62,7 +66,12 @@ export async function actualizar(req, res, next) {
   try {
     const publicacion = await cargar(req, res)
     if (!publicacion || !soloDueno(publicacion, req, res)) return
-    const actualizada = await service.actualizar(publicacion, soloEditables(req.body))
+    const datos = soloEditables(req.body)
+    if (datos.tipo && datos.tipo !== publicacion.tipo) {
+      const regla = puedeVender(req.usuario, datos.tipo)
+      if (!regla.permitido) return res.status(403).json({ error: regla.mensaje, falta: regla.falta })
+    }
+    const actualizada = await service.actualizar(publicacion, datos)
     res.json(service.ocultarContacto(actualizada, req.usuario))
   } catch (error) {
     responderError(error, res, next)
@@ -90,8 +99,20 @@ export async function ofertar(req, res, next) {
     if (!publicacion.activo || publicacion.estado !== 'disponible') {
       return res.status(400).json({ error: 'Esta publicación ya no recibe ofertas' })
     }
-    const precio = Number(req.body?.precio)
-    const actualizada = await service.agregarOferta(publicacion, req.usuario, { precio, recoge: req.body?.recoge })
+    const regla = puedeComprar(req.usuario, publicacion.tipo)
+    if (!regla.permitido) return res.status(403).json({ error: regla.mensaje, falta: regla.falta })
+
+    const precio = Number(req.body?.precio ?? 0)
+    let fechaPropuesta = null
+    // En recolección no hay precio por material: el gestor propone fecha y, si quiere, la tarifa del servicio.
+    if (modalidadDe(publicacion.tipo) === 'recoleccion') {
+      fechaPropuesta = new Date(req.body?.fechaPropuesta)
+      if (Number.isNaN(fechaPropuesta.getTime())) return res.status(400).json({ error: 'Propón una fecha de recolección' })
+      if (!(precio >= 0)) return res.status(400).json({ error: 'La tarifa no puede ser negativa' })
+    } else if (!(precio > 0)) {
+      return res.status(400).json({ error: 'El precio debe ser mayor a 0' })
+    }
+    const actualizada = await service.agregarOferta(publicacion, req.usuario, { precio, fechaPropuesta, recoge: req.body?.recoge })
     res.status(201).json(service.ocultarContacto(actualizada, req.usuario))
   } catch (error) {
     responderError(error, res, next)

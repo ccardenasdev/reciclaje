@@ -1,10 +1,15 @@
+import Chip from '@mui/material/Chip'
+
 import EstadoCarga from '../components/EstadoCarga'
 import Tarjeta3D from '../components/Tarjeta3D'
+import { COLORES_BOLSA } from '../data/preparacion'
+import { NIVEL_PERMISO } from '../utils/permisos'
 import { formatoPesos } from '../utils/precio'
 
-const textoCategoria = {
-  especial: 'Solo compradores verificados',
-  aparato: 'Los compradores ofertan directo',
+const notaSinPrecio = {
+  libre: 'Los compradores ofertan directo',
+  verificado: 'Sin precio fijo: ofertan compradores con permiso',
+  recoleccion: 'No se vende: se entrega a un gestor',
 }
 
 export default function Precios({ items, cargando, error }) {
@@ -28,9 +33,23 @@ export default function Precios({ items, cargando, error }) {
                 <small> / kg</small>
               </p>
             ) : (
-              <p className="precio-nota">{textoCategoria[p.categoria]}</p>
+              <p className="precio-nota">{notaSinPrecio[p.nivelPermiso]}</p>
             )}
+            <Chip size="small" label={NIVEL_PERMISO[p.nivelPermiso].texto} color={NIVEL_PERMISO[p.nivelPermiso].color}
+              variant="outlined" />
           </Tarjeta3D>
+        ))}
+      </div>
+
+      <h2 className="titulo-seccion" style={{ marginTop: 56 }}>¿En qué bolsa va?</h2>
+      <p className="subtitulo-pagina">Código de colores de Colombia (Resolución 2184 de 2019).</p>
+      <div className="grid-bolsas">
+        {COLORES_BOLSA.map((b) => (
+          <div key={b.color} className={`bolsa ${b.clase}`}>
+            <span className="bolsa-forma" aria-hidden="true" />
+            <h3>Bolsa {b.color.toLowerCase()}</h3>
+            <p>{b.texto}</p>
+          </div>
         ))}
       </div>
     </section>

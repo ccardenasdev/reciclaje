@@ -6,12 +6,14 @@ import Stack from '@mui/material/Stack'
 import Tarjeta3D from './Tarjeta3D'
 import { useSesion } from '../context/sesion'
 import { puedeAdministrar } from '../utils/api'
+import { NIVEL_PERMISO } from '../utils/permisos'
 import { buscarTipo, calcularPrecio, formatoPesos, textoCantidad } from '../utils/precio'
 
 export default function TarjetaPublicacion({ publicacion, precios, onEliminar, onRestaurar }) {
   const info = buscarTipo(precios, publicacion.tipo)
   const precio = calcularPrecio(precios, publicacion)
-  const esEspecial = info?.categoria === 'especial'
+  const nivel = NIVEL_PERMISO[info?.nivelPermiso]
+  const recoleccion = info?.nivelPermiso === 'recoleccion'
   const vendido = publicacion.estado === 'vendido'
   const { usuario } = useSesion()
   const administra = puedeAdministrar(publicacion, usuario)
@@ -27,7 +29,7 @@ export default function TarjetaPublicacion({ publicacion, precios, onEliminar, o
 
         <div className="tarjeta-etiquetas">
           <Chip size="small" label={publicacion.tipo} className="chip-tipo" />
-          {esEspecial && <Chip size="small" label="Solo verificados" color="warning" />}
+          {nivel && <Chip size="small" label={nivel.texto} color={nivel.color} />}
           {vendido && <Chip size="small" label="Vendido" color="secondary" />}
           {!publicacion.activo && <Chip size="small" label="Eliminado" color="error" />}
         </div>
@@ -41,7 +43,12 @@ export default function TarjetaPublicacion({ publicacion, precios, onEliminar, o
         <p className="tarjeta-datos">👤 {publicacion.vendedor}</p>
 
         <div className="tarjeta-precio">
-          {precio !== null ? (
+          {recoleccion ? (
+            <>
+              <small>Esto no se vende</small>
+              <strong className="texto-oferta">Solicitud de recolección</strong>
+            </>
+          ) : precio !== null ? (
             <>
               <small>Precio estimado</small>
               <strong>{formatoPesos(precio)}</strong>
@@ -67,7 +74,7 @@ export default function TarjetaPublicacion({ publicacion, precios, onEliminar, o
               to={`/publicaciones/${publicacion.id}`}
               sx={{ flex: 1 }}
             >
-              Ver ofertas
+              {recoleccion ? 'Ver solicitud' : 'Ver ofertas'}
             </Button>
             {administra && (
               <>
