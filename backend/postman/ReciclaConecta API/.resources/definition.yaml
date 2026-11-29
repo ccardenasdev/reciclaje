@@ -1,0 +1,6 @@
+$kind: collection
+description: "Pruebas del backend. Primero arranca la API con: npm run dev"
+variables:
+  baseUrl: http://localhost:3000
+  tareaId: ""
+  publicacionId: ""

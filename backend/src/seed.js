@@ -5,7 +5,7 @@ import mongoose from 'mongoose'
 import { conectarBD } from './db.js'
 import { Publicacion } from './models/publicacion.js'
 
-await conectarBD()
+if (!(await conectarBD())) process.exit(1)
 
 const total = await Publicacion.countDocuments()
 if (total > 0) {

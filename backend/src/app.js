@@ -3,6 +3,8 @@ import cors from 'cors'
 import 'dotenv/config'
 
 import publicacionesRoutes from './routes/publicaciones.routes.js'
+import tareasRoutes from './routes/tareas.routes.js'
+import { estaConectada } from './db.js'
 import { logger } from './middlewares/logger.js'
 
 const app = express()
@@ -18,7 +20,10 @@ app.use(cors({ origin: permitidos }))
 app.use(express.json({ limit: '2mb' }))
 
 app.get('/', (req, res) => res.json({ mensaje: 'API de ReciclaConecta funcionando' }))
+// true / false: ¿la API está conectada a MongoDB?
+app.get('/estado', (req, res) => res.json({ conectada: estaConectada() }))
 app.use('/publicaciones', publicacionesRoutes)
+app.use('/tareas', tareasRoutes)
 
 // Ruta que no existe → 404
 app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }))

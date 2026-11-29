@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/tareas?completada=true"
+method: GET
+queryParams:
+  completada: "true"
+scripts:
+  - type: afterResponse
+    code: pm.test('Todas están completadas', () => pm.response.json().forEach(t => pm.expect(t.completada).to.eql(true)));
+    language: text/javascript
+order: 5000

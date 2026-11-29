@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/tareas/{{tareaId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titulo": "Separar cartón y papel",
+      "completada": false
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Se cambió el título', () => pm.expect(pm.response.json().titulo).to.eql('Separar cartón y papel'));
+    language: text/javascript
+order: 6000

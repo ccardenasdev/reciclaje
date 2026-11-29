@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/tareas/{{tareaId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "completada": true
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Ahora está completada', () => pm.expect(pm.response.json().completada).to.eql(true));
+    language: text/javascript
+order: 4000

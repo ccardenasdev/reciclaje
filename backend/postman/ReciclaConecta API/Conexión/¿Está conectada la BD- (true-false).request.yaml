@@ -1,0 +1,11 @@
+$kind: http-request
+name: ¿Está conectada la BD? (true/false)
+url: "{{baseUrl}}/estado"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 200', () => pm.response.to.have.status(200));
+      pm.test('La base de datos está conectada', () => pm.expect(pm.response.json().conectada).to.eql(true));
+    language: text/javascript
+order: 1000

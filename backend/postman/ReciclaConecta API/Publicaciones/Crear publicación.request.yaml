@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/publicaciones"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tipo": "Cartón",
+      "titulo": "Cajas de cartón",
+      "cantidad": 10,
+      "unidad": "kg",
+      "barrio": "El Poblado",
+      "vendedor": "Prueba Postman",
+      "telefono": "3001234567"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('publicacionId', pm.response.json().id);
+    language: text/javascript
+order: 2000

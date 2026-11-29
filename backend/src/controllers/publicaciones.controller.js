@@ -1,40 +1,7 @@
 // controllers/publicaciones.controller.js
 // Recibe la petición, valida lo que llega y responde. Los datos los maneja el servicio.
-import mongoose from 'mongoose'
 import * as service from '../services/publicaciones.service.js'
-
-// Campos que el cliente NO puede cambiar por su cuenta.
-const PROTEGIDOS = ['_id', 'createdAt', 'updatedAt', '__v']
-
-function limpiar(body = {}) {
-  const datos = { ...body }
-  PROTEGIDOS.forEach((campo) => delete datos[campo])
-  // Quitamos operadores de Mongo ($set, $unset...) para que nadie se salte las validaciones.
-  Object.keys(datos).forEach((campo) => campo.startsWith('$') && delete datos[campo])
-  return datos
-}
-
-// Un id con formato raro responde 400, nunca 500.
-function idValido(req, res) {
-  if (!mongoose.isValidObjectId(req.params.id)) {
-    res.status(400).json({ error: 'El id no tiene un formato válido' })
-    return false
-  }
-  return true
-}
-
-// Errores de validación de Mongoose → 400 con mensajes claros.
-function responderError(error, res, next) {
-  if (error.name === 'ValidationError') {
-    const mensajes = Object.values(error.errors).map((e) => e.message)
-    return res.status(400).json({ error: mensajes.join(', ') })
-  }
-  // Un dato con tipo incorrecto en el PUT (ej. cantidad: "abc") llega como CastError, no como ValidationError.
-  if (error.name === 'CastError') {
-    return res.status(400).json({ error: `${error.path} no tiene un valor válido` })
-  }
-  next(error) // lo demás lo cierra el middleware de errores con un 500
-}
+import { idValido, limpiar, responderError } from '../utils/http.js'
 
 // GET /publicaciones  (opcional: ?activo=true)
 export async function listar(req, res, next) {

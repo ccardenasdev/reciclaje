@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/tareas"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titulo": "Separar el cartón",
+      "descripcion": "Doblar las cajas y amarrarlas"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 201', () => pm.response.to.have.status(201));
+      const t = pm.response.json();
+      pm.test('Empieza sin completar', () => pm.expect(t.completada).to.eql(false));
+      pm.collectionVariables.set('tareaId', t.id);
+    language: text/javascript
+order: 1000

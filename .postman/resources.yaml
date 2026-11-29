@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: da485dff-d526-48f1-82ca-cb6da52ae256
+
+localResources:
+  collections:
+    - ../backend/postman/ReciclaConecta API
