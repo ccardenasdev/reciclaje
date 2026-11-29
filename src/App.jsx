@@ -15,6 +15,10 @@ import Ingresar from './pages/cuenta/Ingresar'
 import Registro from './pages/cuenta/Registro'
 import Panel from './pages/panel/Panel'
 import Documentos from './pages/panel/Documentos'
+import MisPublicaciones from './pages/panel/MisPublicaciones'
+import Ofertas from './pages/panel/Ofertas'
+import PanelLayout from './pages/panel/PanelLayout'
+import Perfil from './pages/panel/Perfil'
 import Verificacion from './pages/admin/Verificacion'
 
 import PublicacionesListado from './pages/publicaciones/Listado'
@@ -93,8 +97,13 @@ export default function App() {
         </Route>
 
         <Route path="panel" element={<RutaProtegida />}>
-          <Route index element={<Panel publicaciones={publicaciones.items} />} />
-          <Route path="documentos" element={<Documentos />} />
+          <Route element={<PanelLayout />}>
+            <Route index element={<Panel publicaciones={publicaciones.items} />} />
+            <Route path="publicaciones" element={<MisPublicaciones publicaciones={publicaciones.items} />} />
+            <Route path="ofertas" element={<Ofertas publicaciones={publicaciones.items} />} />
+            <Route path="documentos" element={<Documentos />} />
+            <Route path="perfil" element={<Perfil />} />
+          </Route>
         </Route>
 
         <Route path="admin" element={<RutaProtegida soloAdmin />}>

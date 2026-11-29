@@ -5,6 +5,7 @@ import 'dotenv/config'
 import adminRoutes from './routes/admin.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import documentosRoutes from './routes/documentos.routes.js'
+import panelRoutes from './routes/panel.routes.js'
 import publicacionesRoutes from './routes/publicaciones.routes.js'
 import tareasRoutes from './routes/tareas.routes.js'
 import { estaConectada } from './db.js'
@@ -27,6 +28,7 @@ app.get('/estado', (req, res) => {
 app.use('/auth', authRoutes)
 app.use('/documentos', documentosRoutes)
 app.use('/admin', adminRoutes)
+app.use('/panel', panelRoutes)
 app.use('/publicaciones', publicacionesRoutes)
 app.use('/tareas', tareasRoutes)
 

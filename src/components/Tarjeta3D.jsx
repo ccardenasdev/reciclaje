@@ -1,35 +1,11 @@
-import { useState } from 'react'
+import { useInclinacion3D } from '../hooks/useInclinacion3D'
 
 export default function Tarjeta3D({ children, className = '', intensidad = 12 }) {
-  const [giro, setGiro] = useState({ x: 0, y: 0, luzX: 50, luzY: 50 })
-
-  const mover = (e) => {
-    const caja = e.currentTarget.getBoundingClientRect()
-    const px = (e.clientX - caja.left) / caja.width
-    const py = (e.clientY - caja.top) / caja.height
-    setGiro({
-      x: (0.5 - py) * intensidad,
-      y: (px - 0.5) * intensidad,
-      luzX: px * 100,
-      luzY: py * 100,
-    })
-  }
-
-  const salir = () => setGiro({ x: 0, y: 0, luzX: 50, luzY: 50 })
+  const inclinacion = useInclinacion3D(intensidad)
 
   return (
     <div className="escena-3d">
-      <div
-        className={`tarjeta-3d ${className}`}
-        onMouseMove={mover}
-        onMouseLeave={salir}
-        style={{
-          '--giro-x': `${giro.x}deg`,
-          '--giro-y': `${giro.y}deg`,
-          '--luz-x': `${giro.luzX}%`,
-          '--luz-y': `${giro.luzY}%`,
-        }}
-      >
+      <div className={`tarjeta-3d ${className}`} {...inclinacion}>
         {children}
         <span className="brillo" />
       </div>

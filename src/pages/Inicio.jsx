@@ -2,6 +2,7 @@ import { Link as RouterLink } from 'react-router-dom'
 import Button from '@mui/material/Button'
 
 import Cubo3D from '../components/Cubo3D'
+import Numero from '../components/Numero'
 import Tarjeta3D from '../components/Tarjeta3D'
 import { calcularPrecio, formatoPesos, aKilos } from '../utils/precio'
 
@@ -26,10 +27,10 @@ export default function Inicio({ publicaciones, precios }) {
   const ofertas = activas.reduce((total, p) => total + p.ofertas.length, 0)
 
   const estadisticas = [
-    [activas.length, 'publicaciones activas'],
-    [`${kilos} kg`, 'de material listo'],
-    [ofertas, 'ofertas recibidas'],
-    [formatoPesos(valor), 'en material estimado'],
+    [<Numero key="a" valor={activas.length} />, 'publicaciones activas'],
+    [<Numero key="k" valor={kilos} formato={(n) => `${Math.round(n)} kg`} />, 'de material listo'],
+    [<Numero key="o" valor={ofertas} />, 'ofertas recibidas'],
+    [<Numero key="v" valor={valor} formato={formatoPesos} />, 'en material estimado'],
   ]
 
   return (

@@ -87,3 +87,13 @@ test('precios.json del frontend coincide con materiales.js del backend', async (
     MATERIALES,
   )
 })
+
+test('nivel de reciclaje por kilos: Bronce, Plata y Oro', async () => {
+  const { nivelPorKilos } = await import('../services/panel.service.js')
+  assert.equal(nivelPorKilos(0).nivel, 'Bronce')
+  assert.equal(nivelPorKilos(25).progreso, 0.5)
+  assert.equal(nivelPorKilos(50).nivel, 'Plata')
+  assert.equal(nivelPorKilos(199).siguiente, 'Oro')
+  assert.equal(nivelPorKilos(500).nivel, 'Oro')
+  assert.equal(nivelPorKilos(500).progreso, 1)
+})

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-const caras = [
+const CARAS_MATERIALES = [
   { clase: 'frente', icono: '📦', texto: 'Cartón', tipo: 'Cartón', normal: [0, 0, 1] },
   { clase: 'atras', icono: '🧴', texto: 'PET', tipo: 'Plástico PET', normal: [0, 0, -1] },
   { clase: 'derecha', icono: '🥫', texto: 'Aluminio', tipo: 'Aluminio', normal: [1, 0, 0] },
@@ -20,7 +20,7 @@ function haciaElFrente([nx, ny, nz], x, y) {
   return ny * Math.sin(x * RAD) + zTrasY * Math.cos(x * RAD)
 }
 
-export default function Cubo3D() {
+export default function Cubo3D({ caras = CARAS_MATERIALES, alElegir, titulo = 'Arrastra para girar · toca una cara para ver ese material', className = '' }) {
   const navigate = useNavigate()
   const cuboRef = useRef(null)
   const giro = useRef({ x: -22, y: 0, vx: 0, vy: 0, arrastrando: false, encima: false, movido: 0, ultimo: null })
@@ -90,13 +90,15 @@ export default function Cubo3D() {
       .filter(Boolean)
       .map((el) => caras.find((c) => c.tipo === el.dataset.tipo))
     const cara = tocadas.sort((a, b) => haciaElFrente(b.normal, g.x, g.y) - haciaElFrente(a.normal, g.x, g.y))[0]
-    if (cara) navigate(`/publicaciones?tipo=${encodeURIComponent(cara.tipo)}`)
+    if (!cara) return
+    if (alElegir) alElegir(cara)
+    else navigate(`/publicaciones?tipo=${encodeURIComponent(cara.tipo)}`)
   }
 
   return (
     <div
-      className="cubo-escena"
-      title="Arrastra para girar · toca una cara para ver ese material"
+      className={`cubo-escena ${className}`}
+      title={titulo}
       onPointerDown={alPresionar}
       onPointerMove={alMover}
       onPointerUp={alSoltar}
