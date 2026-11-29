@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/publicaciones/{{electronicosId}}/ofertas"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{tokenComprador}}
+body:
+  type: json
+  content: |-
+    {
+      "precio": 20000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 403', () => pm.response.to.have.status(403));
+      pm.test('Dice qué documento falta', () => pm.expect(pm.response.json().falta).to.eql('registro_gestor_raee'));
+    language: text/javascript
+order: 8000

@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/registro"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Repetida",
+      "correo": "{{correoVendedor}}",
+      "contrasena": "clave-postman-1",
+      "telefono": "3001234567"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 409', () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 3000

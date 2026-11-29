@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/publicaciones"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tipo": "Cartón",
+      "titulo": "Sin sesión",
+      "cantidad": 1,
+      "barrio": "Belén"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 401', () => pm.response.to.have.status(401));
+    language: text/javascript
+order: 1500

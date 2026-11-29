@@ -28,7 +28,7 @@ const iniciales = (nombre = '') =>
     .join('')
 
 export default function Layout() {
-  const { disponible, usuario, cerrarSesion } = useSesion()
+  const { disponible, usuario, cargando, cerrarSesion } = useSesion()
   const [ancla, setAncla] = useState(null)
   const navigate = useNavigate()
   const location = useLocation()
@@ -74,7 +74,7 @@ export default function Layout() {
             + Publicar
           </Button>
 
-          {disponible && !usuario && (
+          {disponible && !usuario && !cargando && (
             <>
               <Button component={RouterLink} to="/ingresar" state={{ desde: location.pathname }} className="boton-pequeno">
                 Ingresar

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/documentos/mios"
+method: GET
+headers:
+  Authorization: Bearer {{tokenComprador}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 200', () => pm.response.to.have.status(200));
+      pm.test('Sin el archivo en el listado', () => pm.response.json().forEach((d) => pm.expect(d).to.not.have.property('archivo')));
+    language: text/javascript
+order: 4000

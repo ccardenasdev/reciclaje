@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/publicaciones"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: json
+  content: |-
+    {
+      "tipo": "Electrónicos",
+      "titulo": "Portátil dañado",
+      "cantidad": 2,
+      "unidad": "kg",
+      "barrio": "Belén"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('electronicosId', pm.response.json().id);
+    language: text/javascript
+order: 7000

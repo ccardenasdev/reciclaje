@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "correo": "{{adminCorreo}}",
+      "contrasena": "{{adminContrasena}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 200', () => pm.response.to.have.status(200));
+      pm.collectionVariables.set('tokenAdmin', pm.response.json().token);
+    language: text/javascript
+order: 8000

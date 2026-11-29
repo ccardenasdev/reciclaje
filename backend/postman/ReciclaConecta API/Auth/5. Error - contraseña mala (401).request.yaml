@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "correo": "{{correoVendedor}}",
+      "contrasena": "otra-cosa"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 401', () => pm.response.to.have.status(401));
+      pm.test('Mensaje genérico', () => pm.expect(pm.response.json().error).to.eql('Correo o contraseña incorrectos'));
+    language: text/javascript
+order: 5000

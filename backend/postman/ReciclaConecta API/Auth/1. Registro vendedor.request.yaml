@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/registro"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Vendedora Postman",
+      "correo": "vendedor{{$timestamp}}@reciclaconecta.test",
+      "contrasena": "clave-postman-1",
+      "telefono": "3001234567",
+      "barrio": "Laureles",
+      "roles": [
+        "vendedor",
+        "admin"
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 201', () => pm.response.to.have.status(201));
+      const r = pm.response.json();
+      pm.test('El rol admin se ignora en el registro', () => pm.expect(r.usuario.roles).to.not.include('admin'));
+      pm.test('No devuelve la contraseña', () => pm.expect(r.usuario).to.not.have.property('contrasena'));
+      pm.collectionVariables.set('token', r.token);
+      pm.collectionVariables.set('correoVendedor', r.usuario.correo);
+    language: text/javascript
+order: 1000

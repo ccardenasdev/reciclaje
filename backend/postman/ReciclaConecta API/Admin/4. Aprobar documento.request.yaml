@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/admin/documentos/{{documentoId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{tokenAdmin}}
+body:
+  type: json
+  content: |-
+    {
+      "estado": "aprobado"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 4000

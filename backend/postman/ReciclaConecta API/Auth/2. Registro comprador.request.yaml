@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/registro"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Comprador Postman",
+      "correo": "comprador{{$timestamp}}@reciclaconecta.test",
+      "contrasena": "clave-postman-2",
+      "telefono": "3009876543",
+      "roles": [
+        "comprador"
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('tokenComprador', pm.response.json().token);
+    language: text/javascript
+order: 2000

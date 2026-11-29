@@ -1,6 +1,15 @@
 $kind: collection
-description: "Pruebas del backend. Primero arranca la API con: npm run dev"
+description: "Pruebas del backend. Arranca la API con npm run dev. Para la carpeta Admin, pon adminCorreo y adminContrasena (los del .env) en las variables de la colección; no los guardes en Git."
 variables:
   baseUrl: http://localhost:3000
   tareaId: ""
   publicacionId: ""
+  electronicosId: ""
+  token: ""
+  tokenComprador: ""
+  tokenAdmin: ""
+  correoVendedor: ""
+  adminCorreo: ""
+  adminContrasena: ""
+  ofertaId: ""
+  documentoId: ""

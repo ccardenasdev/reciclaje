@@ -66,7 +66,9 @@ export default function Verificacion() {
       <div className="encabezado-pagina">
         <div>
           <h1 className="titulo-pagina">Verificación de documentos</h1>
-          <p className="subtitulo-pagina">{lista.length} solicitudes pendientes.</p>
+          <p className="subtitulo-pagina">
+            {lista.length === 1 ? '1 solicitud pendiente.' : `${lista.length} solicitudes pendientes.`}
+          </p>
         </div>
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
           {ENLACES_GESTORES.map((e) => (

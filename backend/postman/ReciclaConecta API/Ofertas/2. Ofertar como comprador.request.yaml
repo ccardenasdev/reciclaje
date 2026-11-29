@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/publicaciones/{{publicacionId}}/ofertas"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{tokenComprador}}
+body:
+  type: json
+  content: |-
+    {
+      "precio": 5000,
+      "recoge": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('ofertaId', pm.response.json().ofertas.at(-1).id);
+    language: text/javascript
+order: 2000

@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/publicaciones/{{publicacionId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{tokenComprador}}
+body:
+  type: json
+  content: |-
+    {
+      "titulo": "Cambio ajeno"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 403', () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 4000

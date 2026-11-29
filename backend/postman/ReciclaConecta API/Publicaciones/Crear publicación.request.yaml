@@ -3,6 +3,7 @@ url: "{{baseUrl}}/publicaciones"
 method: POST
 headers:
   Content-Type: application/json
+  Authorization: Bearer {{token}}
 body:
   type: json
   content: |-
@@ -12,13 +13,14 @@ body:
       "cantidad": 10,
       "unidad": "kg",
       "barrio": "El Poblado",
-      "vendedor": "Prueba Postman",
-      "telefono": "3001234567"
+      "vendedor": "Intento de suplantar"
     }
 scripts:
   - type: afterResponse
     code: |-
       pm.test('Responde 201', () => pm.response.to.have.status(201));
-      pm.collectionVariables.set('publicacionId', pm.response.json().id);
+      const p = pm.response.json();
+      pm.test('El vendedor sale de la cuenta, no del body', () => pm.expect(p.vendedor).to.eql('Vendedora Postman'));
+      pm.collectionVariables.set('publicacionId', p.id);
     language: text/javascript
 order: 2000

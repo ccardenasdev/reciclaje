@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/publicaciones/{{publicacionId}}/trato"
+method: DELETE
+headers:
+  Authorization: Bearer {{token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Responde 200', () => pm.response.to.have.status(200));
+      pm.test('Vuelve a disponible', () => pm.expect(pm.response.json().estado).to.eql('disponible'));
+    language: text/javascript
+order: 6000
