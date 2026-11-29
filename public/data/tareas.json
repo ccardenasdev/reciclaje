@@ -1,0 +1,5 @@
+[
+  { "id": 1, "titulo": "Separar el cartón", "descripcion": "Doblar las cajas y amarrarlas", "categoria": "Importante", "completada": false },
+  { "id": 2, "titulo": "Lavar los envases PET", "descripcion": "Quitar etiquetas y tapas", "categoria": "Urgente", "completada": false },
+  { "id": 3, "titulo": "Llevar vidrio al punto de acopio", "descripcion": "Punto limpio del barrio", "categoria": "Prioridad", "completada": true }
+]

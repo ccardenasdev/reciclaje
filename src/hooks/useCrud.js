@@ -2,9 +2,10 @@
 // CRUD con dos modos:
 //  - Si la URL es de la API (empieza por http), cada operación se guarda en MongoDB.
 //  - Si la URL es un .json (ej. /data/precios.json), los cambios quedan solo en memoria.
+// opciones.borradoLogico: true (publicaciones) marca activo = false; false (tareas) la quita de la lista.
 import { useEffect, useState } from 'react'
 
-export function useCrud(url) {
+export function useCrud(url, { borradoLogico = true } = {}) {
   const [items, setItems] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
@@ -70,9 +71,14 @@ export function useCrud(url) {
   }
 
   // Soft delete: no borramos el registro, solo lo marcamos como inactivo.
+  // Con borradoLogico = false el backend lo borra de verdad y aquí lo sacamos de la lista.
   const eliminar = async (id) => {
     if (esApi) await pedir(`${url}/${id}`, 'DELETE')
-    setItems((actuales) => actuales.map((item) => (item.id === id ? { ...item, activo: false } : item)))
+    setItems((actuales) =>
+      borradoLogico
+        ? actuales.map((item) => (item.id === id ? { ...item, activo: false } : item))
+        : actuales.filter((item) => item.id !== id),
+    )
   }
 
   // Para recuperar algo que se eliminó por error.

@@ -9,6 +9,7 @@ const enlaces = [
   { to: '/', texto: 'Inicio', end: true },
   { to: '/publicaciones', texto: 'Publicaciones', end: true },
   { to: '/precios', texto: 'Precios' },
+  { to: '/tareas', texto: 'Tareas' },
 ]
 
 export default function Layout() {

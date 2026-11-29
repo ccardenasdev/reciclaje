@@ -3,11 +3,12 @@
 import * as service from '../services/tareas.service.js'
 import { idValido, limpiar, responderError } from '../utils/http.js'
 
-// GET /tareas  (opcional: ?completada=true o ?completada=false)
+// GET /tareas  (opcional: ?completada=true|false  y/o  ?categoria=Urgente)
 export async function listar(req, res, next) {
   try {
     const filtro = {}
     if (req.query.completada !== undefined) filtro.completada = req.query.completada === 'true'
+    if (req.query.categoria) filtro.categoria = String(req.query.categoria)
     res.json(await service.listar(filtro))
   } catch (error) {
     next(error)

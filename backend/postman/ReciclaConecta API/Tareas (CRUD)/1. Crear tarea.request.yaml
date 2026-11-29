@@ -8,7 +8,8 @@ body:
   content: |-
     {
       "titulo": "Separar el cartón",
-      "descripcion": "Doblar las cajas y amarrarlas"
+      "descripcion": "Doblar las cajas y amarrarlas",
+      "categoria": "Importante"
     }
 scripts:
   - type: afterResponse
@@ -16,6 +17,7 @@ scripts:
       pm.test('Responde 201', () => pm.response.to.have.status(201));
       const t = pm.response.json();
       pm.test('Empieza sin completar', () => pm.expect(t.completada).to.eql(false));
+      pm.test('Guarda la categoría', () => pm.expect(t.categoria).to.eql('Importante'));
       pm.collectionVariables.set('tareaId', t.id);
     language: text/javascript
 order: 1000
