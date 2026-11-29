@@ -21,7 +21,10 @@ app.use(express.json({ limit: '2mb' }))
 
 app.get('/', (req, res) => res.json({ mensaje: 'API de ReciclaConecta funcionando' }))
 // true / false: ¿la API está conectada a MongoDB?
-app.get('/estado', (req, res) => res.json({ conectada: estaConectada() }))
+app.get('/estado', (req, res) => {
+  const conectada = estaConectada()
+  res.status(conectada ? 200 : 503).json({ conectada })
+})
 app.use('/publicaciones', publicacionesRoutes)
 app.use('/tareas', tareasRoutes)
 
