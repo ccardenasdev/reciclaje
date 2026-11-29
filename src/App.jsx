@@ -1,13 +1,18 @@
 import { Route, Routes } from 'react-router-dom'
 
 import Layout from './components/Layout'
+import RutaProtegida from './components/RutaProtegida'
+import { useSesion } from './context/sesion'
 import { useCrud } from './hooks/useCrud'
-
-const API = import.meta.env.VITE_API_URL
+import { API } from './utils/api'
 
 import Inicio from './pages/Inicio'
 import Precios from './pages/Precios'
 import NoEncontrada from './pages/NoEncontrada'
+
+import Ingresar from './pages/cuenta/Ingresar'
+import Registro from './pages/cuenta/Registro'
+import Panel from './pages/panel/Panel'
 
 import PublicacionesListado from './pages/publicaciones/Listado'
 import PublicacionesCrear from './pages/publicaciones/Crear'
@@ -19,7 +24,8 @@ import TareasCrear from './pages/tareas/Crear'
 import TareasEditar from './pages/tareas/Editar'
 
 export default function App() {
-  const publicaciones = useCrud(API ? `${API}/publicaciones` : '/data/publicaciones.json')
+  const { token } = useSesion()
+  const publicaciones = useCrud(API ? `${API}/publicaciones` : '/data/publicaciones.json', { token })
   const precios = useCrud('/data/precios.json')
   const tareas = useCrud(API ? `${API}/tareas` : '/data/tareas.json', { borradoLogico: false })
 
@@ -28,16 +34,14 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route
-          path="/"
-          element={<Inicio publicaciones={publicaciones.items} precios={precios.items} />}
-        />
+        <Route path="/" element={<Inicio publicaciones={publicaciones.items} precios={precios.items} />} />
         <Route
           path="precios"
-          element={
-            <Precios items={precios.items} cargando={precios.cargando} error={precios.error} />
-          }
+          element={<Precios items={precios.items} cargando={precios.cargando} error={precios.error} />}
         />
+
+        <Route path="ingresar" element={<Ingresar />} />
+        <Route path="registro" element={<Registro />} />
 
         <Route path="publicaciones">
           <Route
@@ -53,21 +57,20 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="crear"
-            element={<PublicacionesCrear precios={precios.items} onCrear={publicaciones.crear} />}
-          />
-          <Route
-            path="editar/:id"
-            element={
-              <PublicacionesEditar
-                items={publicaciones.items}
-                precios={precios.items}
-                cargando={publicaciones.cargando}
-                onActualizar={publicaciones.actualizar}
-              />
-            }
-          />
+          <Route element={<RutaProtegida />}>
+            <Route path="crear" element={<PublicacionesCrear precios={precios.items} onCrear={publicaciones.crear} />} />
+            <Route
+              path="editar/:id"
+              element={
+                <PublicacionesEditar
+                  items={publicaciones.items}
+                  precios={precios.items}
+                  cargando={publicaciones.cargando}
+                  onActualizar={publicaciones.actualizar}
+                />
+              }
+            />
+          </Route>
           <Route
             path=":id"
             element={
@@ -75,10 +78,14 @@ export default function App() {
                 items={publicaciones.items}
                 precios={precios.items}
                 cargando={publicaciones.cargando}
-                onActualizar={publicaciones.actualizar}
+                onAccion={publicaciones.accion}
               />
             }
           />
+        </Route>
+
+        <Route path="panel" element={<RutaProtegida />}>
+          <Route index element={<Panel publicaciones={publicaciones.items} />} />
         </Route>
 
         <Route path="tareas">
@@ -97,9 +104,7 @@ export default function App() {
           <Route path="crear" element={<TareasCrear onCrear={tareas.crear} />} />
           <Route
             path="editar/:id"
-            element={
-              <TareasEditar items={tareas.items} cargando={tareas.cargando} onActualizar={tareas.actualizar} />
-            }
+            element={<TareasEditar items={tareas.items} cargando={tareas.cargando} onActualizar={tareas.actualizar} />}
           />
         </Route>
 

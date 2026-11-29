@@ -4,6 +4,8 @@ import Chip from '@mui/material/Chip'
 import Stack from '@mui/material/Stack'
 
 import Tarjeta3D from './Tarjeta3D'
+import { useSesion } from '../context/sesion'
+import { puedeAdministrar } from '../utils/api'
 import { buscarTipo, calcularPrecio, formatoPesos, textoCantidad } from '../utils/precio'
 
 export default function TarjetaPublicacion({ publicacion, precios, onEliminar, onRestaurar }) {
@@ -11,6 +13,8 @@ export default function TarjetaPublicacion({ publicacion, precios, onEliminar, o
   const precio = calcularPrecio(precios, publicacion)
   const esEspecial = info?.categoria === 'especial'
   const vendido = publicacion.estado === 'vendido'
+  const { usuario } = useSesion()
+  const administra = puedeAdministrar(publicacion, usuario)
 
   return (
     <Tarjeta3D className={!publicacion.activo ? 'tarjeta-inactiva' : ''}>
@@ -65,24 +69,18 @@ export default function TarjetaPublicacion({ publicacion, precios, onEliminar, o
             >
               Ver ofertas
             </Button>
-            <Button
-              variant="outlined"
-              size="small"
-              component={RouterLink}
-              to={`/publicaciones/editar/${publicacion.id}`}
-            >
-              Editar
-            </Button>
-            <Button
-              variant="outlined"
-              size="small"
-              color="error"
-              onClick={() => onEliminar(publicacion)}
-            >
-              Eliminar
-            </Button>
+            {administra && (
+              <>
+                <Button variant="outlined" size="small" component={RouterLink} to={`/publicaciones/editar/${publicacion.id}`}>
+                  Editar
+                </Button>
+                <Button variant="outlined" size="small" color="error" onClick={() => onEliminar(publicacion)}>
+                  Eliminar
+                </Button>
+              </>
+            )}
           </Stack>
-        ) : (
+        ) : administra && (
           <Button
             variant="outlined"
             size="small"

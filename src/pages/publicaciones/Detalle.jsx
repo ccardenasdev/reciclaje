@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link as RouterLink, useParams } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useParams } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
@@ -10,15 +10,20 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 
 import EstadoCarga from '../../components/EstadoCarga'
-import NoEncontrada from '../NoEncontrada'
+import { useSesion } from '../../context/sesion'
+import { esDueno, puedeAdministrar } from '../../utils/api'
 import { buscarTipo, calcularPrecio, formatoPesos, mejorOferta, textoCantidad } from '../../utils/precio'
+import NoEncontrada from '../NoEncontrada'
 
-const ofertaVacia = { comprador: '', precio: '', recoge: true, verificado: false }
+const ofertaVacia = { precio: '', recoge: true }
 
-export default function Detalle({ items, precios, cargando, onActualizar }) {
+export default function Detalle({ items, precios, cargando, onAccion }) {
   const { id } = useParams()
+  const location = useLocation()
+  const { disponible, usuario } = useSesion()
   const [oferta, setOferta] = useState(ofertaVacia)
   const [error, setError] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
   if (cargando) return <EstadoCarga cargando />
 
@@ -31,31 +36,28 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
   const vendido = publicacion.estado === 'vendido'
   const mejor = mejorOferta(publicacion.ofertas)
   const ordenadas = [...publicacion.ofertas].sort((a, b) => b.precio - a.precio)
+  const administra = puedeAdministrar(publicacion, usuario)
+  const propia = esDueno(publicacion, usuario)
 
-  const guardar = (datos) => onActualizar(publicacion.id, datos).catch((e) => setError(e.message))
-
-  const agregarOferta = async (e) => {
-    e.preventDefault()
-    if (!oferta.comprador.trim()) return setError('Escribe el nombre del comprador')
-    if (!(Number(oferta.precio) > 0)) return setError('El precio debe ser mayor a 0')
-    if (esEspecial && !oferta.verificado)
-      return setError('Este material es especial: solo pueden ofertar compradores verificados con licencia')
-
-    const idOferta = publicacion.ofertas.length ? Math.max(...publicacion.ofertas.map((o) => o.id)) + 1 : 1
-    const nueva = { ...oferta, id: idOferta, comprador: oferta.comprador.trim(), precio: Number(oferta.precio) }
+  const ejecutar = async (subruta, metodo, cuerpo) => {
+    setEnviando(true)
     try {
-      await onActualizar(publicacion.id, { ofertas: [...publicacion.ofertas, nueva] })
-      setOferta(ofertaVacia)
+      await onAccion(publicacion.id, subruta, metodo, cuerpo)
       setError('')
-    } catch (err) {
-      setError(err.message)
+      return true
+    } catch (e) {
+      setError(e.message)
+      return false
+    } finally {
+      setEnviando(false)
     }
   }
 
-  const elegirOferta = (elegida) =>
-    guardar({ estado: 'vendido', ofertaElegida: elegida })
-
-  const deshacer = () => guardar({ estado: 'disponible', ofertaElegida: null })
+  const enviarOferta = async (e) => {
+    e.preventDefault()
+    if (!(Number(oferta.precio) > 0)) return setError('El precio debe ser mayor a 0')
+    if (await ejecutar('ofertas', 'POST', { precio: Number(oferta.precio), recoge: oferta.recoge })) setOferta(ofertaVacia)
+  }
 
   return (
     <section>
@@ -76,6 +78,7 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
             <Chip label={publicacion.tipo} className="chip-tipo" />
             {esEspecial && <Chip label="Solo verificados" color="warning" />}
             {vendido && <Chip label="Vendido" color="secondary" />}
+            {propia && <Chip label="Tu publicación" color="primary" variant="outlined" />}
           </Stack>
           <h1 className="detalle-titulo">{publicacion.titulo}</h1>
           <p className="tarjeta-datos">⚖️ {textoCantidad(publicacion.cantidad, publicacion.unidad)}</p>
@@ -98,7 +101,7 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
             )}
           </div>
 
-          {!vendido && (
+          {!vendido && administra && (
             <Button variant="outlined" fullWidth sx={{ mt: 2 }} component={RouterLink}
               to={`/publicaciones/editar/${publicacion.id}`}>
               Editar publicación
@@ -107,6 +110,8 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
         </Paper>
 
         <div>
+          {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+
           {vendido ? (
             <Paper className="panel-vidrio trato-cerrado">
               <span className="trato-icono flotar">🤝</span>
@@ -114,23 +119,29 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
               <p className="trato-precio">{formatoPesos(publicacion.ofertaElegida?.precio ?? 0)}</p>
               <p>Precio final con <strong>{publicacion.ofertaElegida?.comprador ?? 'el comprador'}</strong></p>
 
-              <div className="datos-entrega">
-                <h3>Datos para coordinar</h3>
-                <p>👤 Vendedor: {publicacion.vendedor}</p>
-                <p>📞 Celular: {publicacion.telefono}</p>
-                {publicacion.correo && <p>✉️ Correo: {publicacion.correo}</p>}
-                <p>📍 Barrio: {publicacion.barrio}</p>
-                <p>
-                  🚚{' '}
-                  {publicacion.ofertaElegida?.recoge
-                    ? 'El comprador pasa a recoger el material.'
-                    : 'El vendedor debe llevar el material al comprador.'}
-                </p>
-              </div>
+              {publicacion.telefono ? (
+                <div className="datos-entrega">
+                  <h3>Datos para coordinar</h3>
+                  <p>👤 Vendedor: {publicacion.vendedor}</p>
+                  <p>📞 Celular: {publicacion.telefono}</p>
+                  {publicacion.correo && <p>✉️ Correo: {publicacion.correo}</p>}
+                  <p>📍 Barrio: {publicacion.barrio}</p>
+                  <p>
+                    🚚{' '}
+                    {publicacion.ofertaElegida?.recoge
+                      ? 'El comprador pasa a recoger el material.'
+                      : 'El vendedor debe llevar el material al comprador.'}
+                  </p>
+                </div>
+              ) : (
+                <p className="texto-suave">Los datos de contacto solo los ven el vendedor y el comprador elegido.</p>
+              )}
 
-              <Button onClick={deshacer} sx={{ mt: 2 }}>
-                Deshacer y volver a ver ofertas
-              </Button>
+              {administra && (
+                <Button onClick={() => ejecutar('trato', 'DELETE')} disabled={enviando} sx={{ mt: 2 }}>
+                  Deshacer y volver a ver ofertas
+                </Button>
+              )}
             </Paper>
           ) : (
             <>
@@ -157,38 +168,46 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
                       </span>
                     </div>
                     <div className="oferta-precio">{formatoPesos(o.precio)}</div>
-                    <Button variant="contained" size="small" className="boton-3d" onClick={() => elegirOferta(o)}>
-                      Elegir
-                    </Button>
+                    {administra && (
+                      <Button variant="contained" size="small" className="boton-3d" disabled={enviando}
+                        onClick={() => ejecutar('trato', 'PATCH', { ofertaId: o.id })}>
+                        Elegir
+                      </Button>
+                    )}
                   </div>
                 ))}
               </div>
 
-              <Paper className="panel-vidrio" sx={{ p: 3, mt: 3 }}>
-                <h3 className="titulo-form-oferta">Hacer una oferta (comprador)</h3>
-                <form onSubmit={agregarOferta} noValidate>
-                  <Stack spacing={2}>
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                      <TextField label="Nombre del comprador" value={oferta.comprador}
-                        onChange={(e) => setOferta({ ...oferta, comprador: e.target.value })} />
-                      <TextField label="Precio ofrecido" type="number" value={oferta.precio}
-                        onChange={(e) => setOferta({ ...oferta, precio: e.target.value })} />
+              {!propia && (
+                <Paper className="panel-vidrio" sx={{ p: 3, mt: 3 }}>
+                  <h3 className="titulo-form-oferta">Hacer una oferta</h3>
+                  {!disponible ? (
+                    <Alert severity="info">Para ofertar hace falta el backend (modo de prueba con .json).</Alert>
+                  ) : !usuario ? (
+                    <Stack spacing={2}>
+                      <p className="texto-suave">Ingresa con tu cuenta para enviar una oferta.</p>
+                      <Button variant="contained" className="boton-3d" component={RouterLink} to="/ingresar"
+                        state={{ desde: location.pathname }}>
+                        Ingresar para ofertar
+                      </Button>
                     </Stack>
-                    <Stack direction="row" sx={{ flexWrap: 'wrap' }}>
-                      <FormControlLabel label="Recojo el material"
-                        control={<Checkbox checked={oferta.recoge}
-                          onChange={(e) => setOferta({ ...oferta, recoge: e.target.checked })} />} />
-                      <FormControlLabel label="Soy comprador verificado con licencia"
-                        control={<Checkbox checked={oferta.verificado}
-                          onChange={(e) => setOferta({ ...oferta, verificado: e.target.checked })} />} />
-                    </Stack>
-                    {error && <Alert severity="error">{error}</Alert>}
-                    <Button type="submit" variant="contained" className="boton-3d">
-                      Enviar oferta
-                    </Button>
-                  </Stack>
-                </form>
-              </Paper>
+                  ) : (
+                    <form onSubmit={enviarOferta} noValidate>
+                      <Stack spacing={2}>
+                        <p className="texto-suave">Ofertas como <strong>{usuario.razonSocial || usuario.nombre}</strong>.</p>
+                        <TextField label="Precio ofrecido" type="number" value={oferta.precio}
+                          onChange={(e) => setOferta({ ...oferta, precio: e.target.value })} />
+                        <FormControlLabel label="Recojo el material"
+                          control={<Checkbox checked={oferta.recoge}
+                            onChange={(e) => setOferta({ ...oferta, recoge: e.target.checked })} />} />
+                        <Button type="submit" variant="contained" className="boton-3d" disabled={enviando}>
+                          Enviar oferta
+                        </Button>
+                      </Stack>
+                    </form>
+                  )}
+                </Paper>
+              )}
             </>
           )}
         </div>

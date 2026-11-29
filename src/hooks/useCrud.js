@@ -1,12 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
-export function useCrud(url, { borradoLogico = true } = {}) {
+import { pedirApi } from '../utils/api'
+
+const conId = (item, index = 0) => ({ ...item, id: String(item.id ?? item._id ?? index + 1) })
+
+export function useCrud(url, { borradoLogico = true, token = null } = {}) {
   const [items, setItems] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
+  const [version, setVersion] = useState(0)
 
   const esApi = url.startsWith('http')
 
+  // El token entra en las dependencias: al iniciar o cerrar sesión se recarga la lista,
+  // porque el backend muestra u oculta los datos de contacto según quién pregunta.
   useEffect(() => {
     const control = new AbortController()
 
@@ -14,12 +21,13 @@ export function useCrud(url, { borradoLogico = true } = {}) {
       try {
         setCargando(true)
         setError(null)
-
-        const res = await fetch(url, { signal: control.signal })
+        const res = await fetch(url, {
+          signal: control.signal,
+          headers: esApi && token ? { Authorization: `Bearer ${token}` } : {},
+        })
         if (!res.ok) throw new Error(`No se pudo cargar ${url} (${res.status})`)
-
         const datos = await res.json()
-        setItems(datos.map((item, index) => ({ ...item, id: String(item.id ?? item._id ?? index + 1) })))
+        setItems(datos.map(conId))
       } catch (e) {
         if (e.name !== 'AbortError') setError(e.message)
       } finally {
@@ -29,25 +37,21 @@ export function useCrud(url, { borradoLogico = true } = {}) {
 
     cargar()
     return () => control.abort()
-  }, [url])
+  }, [url, token, esApi, version])
 
-  async function pedir(ruta, metodo, cuerpo) {
-    const res = await fetch(ruta, {
-      method: metodo,
-      headers: { 'Content-Type': 'application/json' },
-      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
-    })
-    if (res.status === 204) return null
-    const datos = await res.json().catch(() => ({}))
-    if (!res.ok) throw new Error(datos.error || `Error ${res.status}`)
-    return datos
+  const recargar = useCallback(() => setVersion((v) => v + 1), [])
+
+  const pedir = (ruta, metodo, cuerpo) => pedirApi(ruta, { metodo, cuerpo, token })
+
+  const reemplazar = (guardado) => {
+    const item = conId(guardado)
+    setItems((actuales) => actuales.map((i) => (i.id === item.id ? item : i)))
+    return item
   }
-
 
   const crear = async (nuevo) => {
     if (esApi) {
-      const guardado = await pedir(url, 'POST', nuevo)
-      const item = { ...guardado, id: String(guardado.id ?? guardado._id) }
+      const item = conId(await pedir(url, 'POST', nuevo))
       setItems((actuales) => [item, ...actuales])
       return item.id
     }
@@ -57,7 +61,10 @@ export function useCrud(url, { borradoLogico = true } = {}) {
   }
 
   const actualizar = async (id, datos) => {
-    if (esApi) await pedir(`${url}/${id}`, 'PUT', datos)
+    if (esApi) {
+      const guardado = await pedir(`${url}/${id}`, 'PUT', datos)
+      if (guardado) return reemplazar(guardado)
+    }
     setItems((actuales) => actuales.map((item) => (item.id === id ? { ...item, ...datos } : item)))
   }
 
@@ -72,5 +79,7 @@ export function useCrud(url, { borradoLogico = true } = {}) {
 
   const restaurar = (id) => actualizar(id, { activo: true })
 
-  return { items, crear, actualizar, eliminar, restaurar, cargando, error }
+  const accion = async (id, subruta, metodo, cuerpo) => reemplazar(await pedir(`${url}/${id}/${subruta}`, metodo, cuerpo))
+
+  return { items, crear, actualizar, eliminar, restaurar, accion, recargar, cargando, error }
 }

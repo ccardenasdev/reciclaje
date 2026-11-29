@@ -13,6 +13,8 @@ import Switch from '@mui/material/Switch'
 import TextField from '@mui/material/TextField'
 
 import EstadoCarga from '../../components/EstadoCarga'
+import { useSesion } from '../../context/sesion'
+import { puedeAdministrar } from '../../utils/api'
 import TarjetaPublicacion from '../../components/TarjetaPublicacion'
 
 export default function Listado({ items, precios, cargando, error, onEliminar, onRestaurar }) {
@@ -22,12 +24,13 @@ export default function Listado({ items, precios, cargando, error, onEliminar, o
   const [tipo, setTipo] = useState(params.get('tipo') ?? 'todos')
   const [verEliminadas, setVerEliminadas] = useState(false)
   const [aEliminar, setAEliminar] = useState(null)
+  const { usuario } = useSesion()
 
   if (cargando || error) return <EstadoCarga cargando={cargando} error={error} />
 
   const texto = busqueda.toLowerCase()
   const visibles = items
-    .filter((p) => (verEliminadas ? !p.activo : p.activo))
+    .filter((p) => (verEliminadas ? !p.activo && puedeAdministrar(p, usuario) : p.activo))
     .filter((p) => tipo === 'todos' || p.tipo === tipo)
     .filter(
       (p) =>
@@ -68,11 +71,13 @@ export default function Listado({ items, precios, cargando, error, onEliminar, o
             </MenuItem>
           ))}
         </TextField>
-        <FormControlLabel
-          control={<Switch checked={verEliminadas} onChange={(e) => setVerEliminadas(e.target.checked)} />}
-          label="Ver eliminadas"
-          sx={{ flexShrink: 0 }}
-        />
+        {usuario && (
+          <FormControlLabel
+            control={<Switch checked={verEliminadas} onChange={(e) => setVerEliminadas(e.target.checked)} />}
+            label="Ver mis eliminadas"
+            sx={{ flexShrink: 0 }}
+          />
+        )}
       </div>
 
       {visibles.length === 0 ? (

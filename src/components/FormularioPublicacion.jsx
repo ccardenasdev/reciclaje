@@ -17,9 +17,6 @@ const vacio = {
   cantidad: '',
   unidad: 'kg',
   barrio: '',
-  vendedor: '',
-  telefono: '',
-  correo: '',
   foto: '',
 }
 
@@ -64,9 +61,6 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
     if (form.titulo.trim().length < 4) nuevos.titulo = 'Escribe un título de al menos 4 letras'
     if (!(Number(form.cantidad) > 0)) nuevos.cantidad = 'La cantidad debe ser mayor a 0'
     if (!form.barrio) nuevos.barrio = 'Elige tu barrio o municipio'
-    if (!form.vendedor.trim()) nuevos.vendedor = 'Escribe tu nombre'
-    if (!/^3\d{9}$/.test(form.telefono)) nuevos.telefono = 'Celular de 10 dígitos que empiece por 3'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.correo.trim())) nuevos.correo = 'Escribe un correo válido, ej: nombre@gmail.com'
     setErrores(nuevos)
     return Object.keys(nuevos).length === 0
   }
@@ -74,7 +68,8 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
   const enviar = (e) => {
     e.preventDefault()
     if (!validar()) return
-    onGuardar({ ...form, cantidad: Number(form.cantidad), titulo: form.titulo.trim(), correo: form.correo.trim() })
+    const { tipo, titulo, cantidad, unidad, barrio, foto } = form
+    onGuardar({ tipo, titulo: titulo.trim(), cantidad: Number(cantidad), unidad, barrio, foto })
   }
 
   const info = buscarTipo(precios, form.tipo)
@@ -129,15 +124,6 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
         />
 
         {aviso}
-
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-          <TextField label="Tu nombre" name="vendedor" value={form.vendedor} onChange={cambiar}
-            autoComplete="name" error={!!errores.vendedor} helperText={errores.vendedor} />
-          <TextField label="Correo" name="correo" type="email" value={form.correo} onChange={cambiar}
-            autoComplete="email" error={!!errores.correo} helperText={errores.correo} />
-          <TextField label="Celular" name="telefono" value={form.telefono} onChange={cambiar}
-            autoComplete="tel" error={!!errores.telefono} helperText={errores.telefono} />
-        </Stack>
 
         <div className="subir-foto">
           {form.foto ? <img src={form.foto} alt="Vista previa" /> : <span>📷</span>}

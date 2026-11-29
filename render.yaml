@@ -12,3 +12,11 @@ services:
         sync: false
       - key: ALLOWED_ORIGINS
         value: https://reciclaconecta.vercel.app,http://localhost:5173
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRA
+        value: 7d
+      - key: ADMIN_CORREO
+        sync: false
+      - key: ADMIN_CONTRASENA
+        sync: false

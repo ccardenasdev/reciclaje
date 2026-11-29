@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import 'dotenv/config'
 
+import authRoutes from './routes/auth.routes.js'
 import publicacionesRoutes from './routes/publicaciones.routes.js'
 import tareasRoutes from './routes/tareas.routes.js'
 import { estaConectada } from './db.js'
@@ -21,6 +22,7 @@ app.get('/estado', (req, res) => {
   const conectada = estaConectada()
   res.status(conectada ? 200 : 503).json({ conectada })
 })
+app.use('/auth', authRoutes)
 app.use('/publicaciones', publicacionesRoutes)
 app.use('/tareas', tareasRoutes)
 

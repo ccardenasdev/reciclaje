@@ -1,13 +1,27 @@
 import { Router } from 'express'
-import { actualizar, crear, eliminar, listar, obtener } from '../controllers/publicaciones.controller.js'
+import {
+  actualizar,
+  crear,
+  deshacerTrato,
+  elegirOferta,
+  eliminar,
+  listar,
+  obtener,
+  ofertar,
+} from '../controllers/publicaciones.controller.js'
+import { requiereSesion, sesionOpcional } from '../middlewares/auth.js'
 
 const router = Router()
 
-router.get('/', listar)
-router.get('/:id', obtener)
-router.post('/', crear)
-router.put('/:id', actualizar)
-router.patch('/:id', actualizar)
-router.delete('/:id', eliminar)
+router.get('/', sesionOpcional, listar)
+router.get('/:id', sesionOpcional, obtener)
+router.post('/', requiereSesion, crear)
+router.put('/:id', requiereSesion, actualizar)
+router.patch('/:id', requiereSesion, actualizar)
+router.delete('/:id', requiereSesion, eliminar)
+
+router.post('/:id/ofertas', requiereSesion, ofertar)
+router.patch('/:id/trato', requiereSesion, elegirOferta)
+router.delete('/:id/trato', requiereSesion, deshacerTrato)
 
 export default router
