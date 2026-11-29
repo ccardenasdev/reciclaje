@@ -1,105 +1,69 @@
+import { useRef } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import Button from '@mui/material/Button'
 
-import Cubo3D from '../components/Cubo3D'
 import Numero from '../components/Numero'
-import Tarjeta3D from '../components/Tarjeta3D'
-import { calcularPrecio, formatoPesos, aKilos } from '../utils/precio'
-
-const pasos = [
-  ['📸', 'Publica tu material', 'Elige el tipo, escribe la cantidad, sube una foto y pon tu barrio.'],
-  ['🧮', 'Mira cuánto vale', 'Calculamos un precio estimado con una tabla de referencia por kilo.'],
-  ['🤝', 'Elige la mejor oferta', 'Los compradores de tu zona ofertan y tú decides con quién cerrar el trato.'],
-]
-
-const usuarios = [
-  ['🏠', 'Hogares'],
-  ['🛺', 'Recicladores de oficio'],
-  ['🏭', 'Acopios y empresas'],
-  ['🖨️', 'Impresión 3D'],
-  ['🔧', 'Reparadores'],
-]
+import TablaPermisos from '../components/TablaPermisos'
+import FiguraCapas from '../components/portada/FiguraCapas'
+import SeccionMaterial from '../components/portada/SeccionMaterial'
+import { CAPAS_HERO, SECCIONES } from '../data/portada'
+import { useProgresoScroll } from '../hooks/useProgresoScroll'
+import { aKilos } from '../utils/precio'
 
 export default function Inicio({ publicaciones, precios }) {
-  const activas = publicaciones.filter((p) => p.activo)
-  const kilos = activas.filter((p) => p.unidad !== 'unidades').reduce((total, p) => total + aKilos(p.cantidad, p.unidad), 0)
-  const valor = activas.reduce((total, p) => total + (calcularPrecio(precios, p) ?? 0), 0)
-  const ofertas = activas.reduce((total, p) => total + p.ofertas.length, 0)
+  const heroRef = useRef(null)
+  const progresoHero = useProgresoScroll(heroRef)
 
-  const estadisticas = [
-    [<Numero key="a" valor={activas.length} />, 'publicaciones activas'],
-    [<Numero key="k" valor={kilos} formato={(n) => `${Math.round(n)} kg`} />, 'de material listo'],
-    [<Numero key="o" valor={ofertas} />, 'ofertas recibidas'],
-    [<Numero key="v" valor={valor} formato={formatoPesos} />, 'en material estimado'],
-  ]
+  const activas = publicaciones.filter((p) => p.activo)
+  const kilos = activas.filter((p) => ['kg', 'bolsas'].includes(p.unidad)).reduce((t, p) => t + aKilos(p.cantidad, p.unidad), 0)
+  const ofertas = activas.reduce((t, p) => t + p.ofertas.length, 0)
 
   return (
-    <>
-      <section className="hero">
-        <div className="hero-texto">
-          <span className="pildora">♻ Medellín recicla con precio justo</span>
-          <h1 className="titulo-hero">
-            Tu reciclaje <span className="texto-3d">vale más</span> de lo que crees
-          </h1>
-          <p className="hero-descripcion">
-            ReciclaConecta une a quienes venden material reciclable con quienes lo compran. Sin depender
-            de quién pase por tu casa: publica, mira el precio estimado y elige la mejor oferta.
-          </p>
-          <div className="hero-botones">
-            <Button variant="contained" size="large" className="boton-3d" component={RouterLink} to="/publicaciones/crear">
-              Publicar mi material
-            </Button>
-            <Button variant="outlined" size="large" component={RouterLink} to="/publicaciones">
-              Ver publicaciones
-            </Button>
-          </div>
-        </div>
-
-        <Cubo3D />
-      </section>
-
-      <section className="estadisticas">
-        {estadisticas.map(([numero, texto]) => (
-          <div key={texto} className="estadistica">
-            <strong>{numero}</strong>
-            <span>{texto}</span>
-          </div>
-        ))}
-      </section>
-
-      <section className="seccion">
-        <h2 className="titulo-seccion">¿Cómo funciona?</h2>
-        <div className="grid-pasos">
-          {pasos.map(([icono, titulo, texto], index) => (
-            <Tarjeta3D key={titulo} className="paso">
-              <span className="paso-numero">0{index + 1}</span>
-              <span className="paso-icono flotar">{icono}</span>
-              <h3>{titulo}</h3>
-              <p>{texto}</p>
-            </Tarjeta3D>
-          ))}
-        </div>
-      </section>
-
-      <section className="seccion">
-        <h2 className="titulo-seccion">¿Quiénes la usan?</h2>
-        <div className="carrusel-usuarios">
-          {usuarios.map(([icono, texto]) => (
-            <div key={texto} className="usuario">
-              <span>{icono}</span>
-              {texto}
+    <div className="portada">
+      <section ref={heroRef} className="portada-seccion portada-hero" style={{ '--fondo': '#061a12', '--tinta': '#eafbef' }}>
+        <div className="portada-contenido">
+          <FiguraCapas capas={CAPAS_HERO} progreso={0.35 + progresoHero * 0.4} distancia={40} girando />
+          <div className="portada-texto">
+            <span className="pildora">♻ Medellín recicla con precio justo</span>
+            <h1 className="titulo-hero">
+              Todo se recicla <span className="texto-holografico">por capas.</span>
+            </h1>
+            <p className="hero-descripcion">
+              Baja y mira cómo se separa cada material. Publica lo que tienes, mira el precio estimado y elige la mejor
+              oferta; los residuos peligrosos se entregan solo a gestores autorizados.
+            </p>
+            <div className="hero-botones">
+              <Button variant="contained" size="large" className="boton-3d" component={RouterLink} to="/publicaciones/crear">
+                Publicar mi material
+              </Button>
+              <Button variant="outlined" size="large" component={RouterLink} to="/publicaciones">
+                Ver publicaciones
+              </Button>
             </div>
-          ))}
+            <div className="portada-cifras">
+              <span><strong><Numero valor={activas.length} /></strong> publicaciones activas</span>
+              <span><strong><Numero valor={kilos} /> kg</strong> de material listo</span>
+              <span><strong><Numero valor={ofertas} /></strong> ofertas</span>
+            </div>
+          </div>
         </div>
+        <span className="portada-baja" aria-hidden="true">↓ baja</span>
       </section>
 
-      <section className="llamado">
-        <h2>¿Tienes cartón, PET o un aparato dañado?</h2>
-        <p>No lo botes. Alguien en tu barrio lo está buscando.</p>
-        <Button variant="contained" size="large" className="boton-3d" component={RouterLink} to="/publicaciones/crear">
-          Publicar ahora
-        </Button>
+      {SECCIONES.map((seccion) => (
+        <SeccionMaterial key={seccion.clave} seccion={seccion} />
+      ))}
+
+      <section className="portada-seccion portada-tabla" style={{ '--fondo': '#061a12', '--tinta': '#eafbef' }}>
+        <div className="portada-contenido portada-contenido-columna">
+          <h2>Quién puede vender y comprar</h2>
+          <p className="subtitulo-pagina">Sale de la misma tabla con la que el backend revisa cada publicación y cada oferta.</p>
+          <TablaPermisos precios={precios} />
+          <Button variant="outlined" component={RouterLink} to="/reglas" sx={{ mt: 2 }}>
+            Ver todas las reglas
+          </Button>
+        </div>
       </section>
-    </>
+    </div>
   )
 }
