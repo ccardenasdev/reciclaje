@@ -1,5 +1,3 @@
-// pages/publicaciones/Detalle.jsx
-// Funcionalidad 3: el vendedor ve las ofertas, elige la mejor y ve los datos para coordinar.
 import { useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
@@ -32,10 +30,8 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
   const esEspecial = info?.categoria === 'especial'
   const vendido = publicacion.estado === 'vendido'
   const mejor = mejorOferta(publicacion.ofertas)
-  // Ordenamos las ofertas de mayor a menor precio (sin cambiar el arreglo original).
   const ordenadas = [...publicacion.ofertas].sort((a, b) => b.precio - a.precio)
 
-  // Si el backend responde con error, lo mostramos en la alerta del formulario.
   const guardar = (datos) => onActualizar(publicacion.id, datos).catch((e) => setError(e.message))
 
   const agregarOferta = async (e) => {
@@ -68,7 +64,6 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
       </Button>
 
       <div className="detalle">
-        {/* Columna izquierda: la publicación */}
         <Paper className="panel-vidrio detalle-publicacion">
           <div className="detalle-foto">
             {publicacion.foto ? (
@@ -111,7 +106,6 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
           )}
         </Paper>
 
-        {/* Columna derecha: ofertas o trato cerrado */}
         <div>
           {vendido ? (
             <Paper className="panel-vidrio trato-cerrado">
@@ -170,7 +164,6 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
                 ))}
               </div>
 
-              {/* Formulario para simular que un comprador hace una oferta */}
               <Paper className="panel-vidrio" sx={{ p: 3, mt: 3 }}>
                 <h3 className="titulo-form-oferta">Hacer una oferta (comprador)</h3>
                 <form onSubmit={agregarOferta} noValidate>

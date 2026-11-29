@@ -1,5 +1,3 @@
-// components/FormularioTarea.jsx
-// El mismo formulario sirve para crear y para editar una tarea (igual que Create.jsx y Edit.jsx del ejemplo de clase).
 import { useState } from 'react'
 import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
@@ -19,7 +17,6 @@ export default function FormularioTarea({ inicial = {}, textoBoton, onGuardar, o
   const [guardando, setGuardando] = useState(false)
 
   async function guardar() {
-    // Validamos aquí para avisar rápido; el backend vuelve a validar con el schema.
     if (titulo.trim().length < 3) {
       setErrorTitulo(titulo.trim() ? 'El título debe tener al menos 3 letras' : 'El título es obligatorio')
       return

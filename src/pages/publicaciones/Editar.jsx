@@ -1,4 +1,3 @@
-// pages/publicaciones/Editar.jsx  ·  Update
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
@@ -9,7 +8,7 @@ import FormularioPublicacion from '../../components/FormularioPublicacion'
 import NoEncontrada from '../NoEncontrada'
 
 export default function Editar({ items, precios, cargando, onActualizar }) {
-  const { id } = useParams() // viene de la URL como texto, igual que p.id
+  const { id } = useParams()
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
@@ -34,7 +33,6 @@ export default function Editar({ items, precios, cargando, onActualizar }) {
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       <Paper className="panel-vidrio" sx={{ p: { xs: 2.5, sm: 4 } }}>
-        {/* key: si cambia la publicación, el formulario arranca de nuevo con sus datos */}
         <FormularioPublicacion key={publicacion.id} inicial={publicacion} precios={precios}
           textoBoton="Guardar cambios" onGuardar={guardar} onCancelar={() => navigate(-1)} />
       </Paper>

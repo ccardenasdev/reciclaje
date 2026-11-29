@@ -1,5 +1,3 @@
-// components/EstadoCarga.jsx
-// Muestra los estados de una petición: cargando o error.
 import Alert from '@mui/material/Alert'
 
 export default function EstadoCarga({ cargando, error }) {

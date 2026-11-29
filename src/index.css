@@ -1,8 +1,3 @@
-/* =========================================================
-   ReciclaConecta · estilos globales
-   Tema: "noche verde" con luces neón y efectos 3D hechos con CSS
-   ========================================================= */
-
 :root {
   --verde-noche: #061a12;
   --verde-profundo: #0b2e1f;
@@ -32,8 +27,6 @@ body {
   background: var(--neon);
   color: var(--verde-noche);
 }
-
-/* ---------- Fondo animado ---------- */
 
 .app {
   min-height: 100vh;
@@ -90,7 +83,6 @@ body {
   }
 }
 
-/* Piso de cuadrícula en 3D, como un escenario que se mueve */
 .cuadricula {
   position: absolute;
   left: -50%;
@@ -114,15 +106,12 @@ body {
   }
 }
 
-/* Todo el contenido va por encima del fondo */
 .barra,
 .app > .MuiContainer-root,
 .pie {
   position: relative;
   z-index: 1;
 }
-
-/* ---------- Barra de navegación ---------- */
 
 .barra {
   position: sticky;
@@ -197,7 +186,6 @@ body {
   background: rgba(124, 255, 107, 0.08);
 }
 
-/* NavLink pone la clase active en la página actual */
 .menu-link.active {
   color: var(--neon);
 }
@@ -213,8 +201,6 @@ body {
   background: var(--neon);
   box-shadow: 0 0 10px var(--neon);
 }
-
-/* ---------- Botón 3D (se aplica a los Button de MUI) ---------- */
 
 .MuiButton-contained.boton-3d {
   position: relative;
@@ -261,8 +247,6 @@ body {
   flex-shrink: 0;
 }
 
-/* ---------- Texto con volumen ---------- */
-
 .texto-3d {
   color: var(--neon);
   text-shadow:
@@ -274,8 +258,6 @@ body {
     6px 6px 0 #0d3816,
     10px 14px 24px rgba(0, 0, 0, 0.6);
 }
-
-/* ---------- Hero ---------- */
 
 .hero {
   display: grid;
@@ -324,8 +306,6 @@ body {
   gap: 16px;
   flex-wrap: wrap;
 }
-
-/* ---------- Cubo 3D ---------- */
 
 .cubo-escena {
   --lado: 200px;
@@ -409,7 +389,6 @@ body {
   transform: rotateX(-90deg) translateZ(calc(var(--lado) / 2));
 }
 
-/* Anillos que orbitan alrededor del cubo */
 .orbita {
   position: absolute;
   width: 360px;
@@ -467,8 +446,6 @@ body {
   }
 }
 
-/* ---------- Estadísticas ---------- */
-
 .estadisticas {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -501,8 +478,6 @@ body {
   color: var(--texto-suave);
   font-size: 0.92rem;
 }
-
-/* ---------- Secciones ---------- */
 
 .seccion {
   margin-bottom: 90px;
@@ -540,8 +515,6 @@ body {
   margin-bottom: 0;
 }
 
-/* ---------- Tarjeta 3D (inclinación con el mouse) ---------- */
-
 .escena-3d {
   perspective: 1000px;
   height: 100%;
@@ -570,7 +543,6 @@ body {
     0 0 40px -10px var(--neon-suave);
 }
 
-/* Reflejo de luz que sigue al mouse */
 .brillo {
   position: absolute;
   inset: 0;
@@ -594,7 +566,6 @@ body {
   opacity: 0.75;
 }
 
-/* Animación de flotar para íconos */
 .flotar {
   display: inline-block;
   animation: flotar 3.5s ease-in-out infinite;
@@ -605,8 +576,6 @@ body {
     transform: translateY(-10px) rotate(4deg);
   }
 }
-
-/* ---------- Pasos ---------- */
 
 .grid-pasos {
   display: grid;
@@ -646,14 +615,11 @@ body {
   margin: 0;
 }
 
-/* Elementos que "salen" de la tarjeta en 3D */
 .tarjeta-3d .paso-icono,
 .tarjeta-3d .tarjeta-icono,
 .tarjeta-3d .precio-icono {
   transform: translateZ(50px);
 }
-
-/* ---------- Usuarios ---------- */
 
 .carrusel-usuarios {
   display: flex;
@@ -682,8 +648,6 @@ body {
   font-size: 1.5rem;
 }
 
-/* ---------- Llamado final ---------- */
-
 .llamado {
   text-align: center;
   padding: 60px 24px;
@@ -708,8 +672,6 @@ body {
   color: var(--texto-suave);
   margin: 0 0 28px;
 }
-
-/* ---------- Listado ---------- */
 
 .filtros {
   display: flex;
@@ -835,8 +797,6 @@ body {
   padding: 30px 20px;
 }
 
-/* ---------- Formularios ---------- */
-
 .contenedor-form {
   max-width: 780px;
   margin: 0 auto;
@@ -905,8 +865,6 @@ body {
     transform: translateY(10px) rotateX(-20deg);
   }
 }
-
-/* ---------- Detalle y ofertas ---------- */
 
 .detalle {
   display: grid;
@@ -1094,8 +1052,6 @@ body {
   color: var(--texto-suave);
 }
 
-/* ---------- Precios ---------- */
-
 .grid-precios {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -1140,8 +1096,6 @@ body {
   border-color: rgba(255, 201, 77, 0.4);
 }
 
-/* ---------- Cargando ---------- */
-
 .cargando {
   display: grid;
   place-items: center;
@@ -1182,8 +1136,6 @@ body {
   }
 }
 
-/* ---------- 404 ---------- */
-
 .pagina-404 {
   text-align: center;
   padding: 80px 0;
@@ -1199,8 +1151,6 @@ body {
   margin: 0 0 10px;
 }
 
-/* ---------- Pie ---------- */
-
 .pie {
   margin-top: auto;
   padding: 24px;
@@ -1209,8 +1159,6 @@ body {
   font-size: 0.85rem;
   border-top: 1px solid var(--borde-vidrio);
 }
-
-/* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
   .hero {
@@ -1282,7 +1230,6 @@ body {
   }
 }
 
-/* Si la persona prefiere menos movimiento, apagamos las animaciones */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

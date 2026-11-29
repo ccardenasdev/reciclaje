@@ -1,5 +1,3 @@
-// pages/Precios.jsx
-// Tabla de precios de referencia por kilo (se usa para calcular el precio estimado).
 import EstadoCarga from '../components/EstadoCarga'
 import Tarjeta3D from '../components/Tarjeta3D'
 import { formatoPesos } from '../utils/precio'

@@ -1,9 +1,6 @@
-// controllers/tareas.controller.js
-// CRUD de tareas: recibe la petición, valida y responde. Los datos los maneja el servicio.
 import * as service from '../services/tareas.service.js'
 import { idValido, limpiar, responderError } from '../utils/http.js'
 
-// GET /tareas  (opcional: ?completada=true|false  y/o  ?categoria=Urgente)
 export async function listar(req, res, next) {
   try {
     const filtro = {}
@@ -15,7 +12,6 @@ export async function listar(req, res, next) {
   }
 }
 
-// GET /tareas/:id
 export async function obtener(req, res, next) {
   if (!idValido(req, res)) return
   try {
@@ -27,7 +23,6 @@ export async function obtener(req, res, next) {
   }
 }
 
-// POST /tareas
 export async function crear(req, res, next) {
   try {
     if (!req.body || Object.keys(req.body).length === 0) {
@@ -39,7 +34,6 @@ export async function crear(req, res, next) {
   }
 }
 
-// PUT / PATCH /tareas/:id  (cambia solo los campos enviados, ej. { "completada": true })
 export async function actualizar(req, res, next) {
   if (!idValido(req, res)) return
   try {
@@ -51,7 +45,6 @@ export async function actualizar(req, res, next) {
   }
 }
 
-// DELETE /tareas/:id
 export async function eliminar(req, res, next) {
   if (!idValido(req, res)) return
   try {

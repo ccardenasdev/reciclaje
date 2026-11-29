@@ -1,8 +1,3 @@
-// data/barrios.js
-// Barrios de Medellín por comuna (Decreto 854 de 2025, Alcaldía de Medellín),
-// corregimientos de Medellín y municipios del Valle de Aburrá.
-// Se dejaron por fuera las áreas institucionales (universidades, parques, batallones).
-
 const MEDELLIN = {
   'Comuna 1 - Popular': [
     'Popular', 'Santo Domingo Savio No. 1', 'Santo Domingo Savio No. 2', 'La Avanzada', 'Granizal',
@@ -87,7 +82,6 @@ const MEDELLIN = {
   ],
 }
 
-// Lista plana para el desplegable: [{ barrio: 'Robledo', grupo: 'Comuna 7 - Robledo' }, ...]
 export const BARRIOS = Object.entries(MEDELLIN).flatMap(([grupo, barrios]) =>
   barrios.map((barrio) => ({ barrio, grupo })),
 )

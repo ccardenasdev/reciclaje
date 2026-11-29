@@ -1,4 +1,3 @@
-// pages/publicaciones/Listado.jsx  ·  Read + Delete (soft delete)
 import { useState } from 'react'
 import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
@@ -19,16 +18,13 @@ import TarjetaPublicacion from '../../components/TarjetaPublicacion'
 export default function Listado({ items, precios, cargando, error, onEliminar, onRestaurar }) {
   const [errorAccion, setErrorAccion] = useState('')
   const [busqueda, setBusqueda] = useState('')
-  // Si llegamos desde el cubo de Inicio, la URL trae el material: /publicaciones?tipo=Aluminio
   const [params] = useSearchParams()
   const [tipo, setTipo] = useState(params.get('tipo') ?? 'todos')
   const [verEliminadas, setVerEliminadas] = useState(false)
-  const [aEliminar, setAEliminar] = useState(null) // publicación que se va a eliminar
+  const [aEliminar, setAEliminar] = useState(null)
 
-  // Los tres estados de la pantalla: cargando, error y éxito.
   if (cargando || error) return <EstadoCarga cargando={cargando} error={error} />
 
-  // Filtros sobre los datos (no cambian la lista original, solo lo que se ve).
   const texto = busqueda.toLowerCase()
   const visibles = items
     .filter((p) => (verEliminadas ? !p.activo : p.activo))
@@ -40,7 +36,6 @@ export default function Listado({ items, precios, cargando, error, onEliminar, o
         p.vendedor.toLowerCase().includes(texto),
     )
 
-  // Si el backend falla al eliminar o restaurar, mostramos el mensaje arriba del listado.
   const conAviso = (accion) => (id) => accion(id).then(() => setErrorAccion('')).catch((e) => setErrorAccion(e.message))
 
   const confirmarEliminar = () => {
@@ -94,7 +89,6 @@ export default function Listado({ items, precios, cargando, error, onEliminar, o
         </div>
       )}
 
-      {/* Diálogo de confirmación: borrar es una acción, no una página */}
       <Dialog open={aEliminar !== null} onClose={() => setAEliminar(null)}>
         <DialogTitle>¿Eliminar publicación?</DialogTitle>
         <DialogContent>

@@ -1,4 +1,3 @@
-// pages/publicaciones/Crear.jsx  ·  Create
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
@@ -11,7 +10,6 @@ import { borrarDatosVendedor, guardarDatosVendedor, leerDatosVendedor } from '..
 export default function Crear({ precios, onCrear }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
-  // Datos de la última publicación hecha en este navegador (nombre, correo, celular, barrio).
   const [guardados, setGuardados] = useState(leerDatosVendedor)
   const hayGuardados = Boolean(guardados.vendedor)
 
@@ -37,7 +35,6 @@ export default function Crear({ precios, onCrear }) {
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       <Paper className="panel-vidrio" sx={{ p: { xs: 2.5, sm: 4 } }}>
-        {/* key: al olvidar los datos, el formulario se reinicia vacío */}
         <FormularioPublicacion key={hayGuardados ? 'con-datos' : 'vacio'} inicial={guardados}
           precios={precios} textoBoton="Publicar"
           onGuardar={guardar} onCancelar={() => navigate('/publicaciones')}

@@ -1,6 +1,3 @@
-// components/Tarjeta3D.jsx
-// Envoltorio reutilizable: inclina su contenido en 3D siguiendo el mouse.
-// Usa useState y eventos (onMouseMove / onMouseLeave) como vimos en clase.
 import { useState } from 'react'
 
 export default function Tarjeta3D({ children, className = '', intensidad = 12 }) {
@@ -8,8 +5,8 @@ export default function Tarjeta3D({ children, className = '', intensidad = 12 })
 
   const mover = (e) => {
     const caja = e.currentTarget.getBoundingClientRect()
-    const px = (e.clientX - caja.left) / caja.width // 0 a 1
-    const py = (e.clientY - caja.top) / caja.height // 0 a 1
+    const px = (e.clientX - caja.left) / caja.width
+    const py = (e.clientY - caja.top) / caja.height
     setGiro({
       x: (0.5 - py) * intensidad,
       y: (px - 0.5) * intensidad,

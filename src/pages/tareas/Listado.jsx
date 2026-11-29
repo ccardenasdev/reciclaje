@@ -1,4 +1,3 @@
-// pages/tareas/Listado.jsx  ·  Read + Delete (como List.jsx del ejemplo de clase)
 import { useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
@@ -22,17 +21,14 @@ import TextField from '@mui/material/TextField'
 import EstadoCarga from '../../components/EstadoCarga'
 import { CATEGORIAS } from '../../data/categorias'
 
-// Color del chip según la categoría.
 const COLOR_CATEGORIA = { Importante: 'primary', Urgente: 'error', Prioridad: 'warning' }
 
 export default function Listado({ items, cargando, error, onEliminar, onCompletar }) {
   const [errorAccion, setErrorAccion] = useState('')
   const [categoria, setCategoria] = useState('todas')
   const [estado, setEstado] = useState('todas')
-  // La tarea que espera confirmación en el diálogo (null = diálogo cerrado).
   const [aEliminar, setAEliminar] = useState(null)
 
-  // Los tres estados de la pantalla: cargando, error y éxito.
   if (cargando || error) return <EstadoCarga cargando={cargando} error={error} />
 
   const visibles = items
@@ -40,7 +36,6 @@ export default function Listado({ items, cargando, error, onEliminar, onCompleta
     .filter((t) => estado === 'todas' || t.completada === (estado === 'completadas'))
   const pendientes = items.filter((t) => !t.completada).length
 
-  // Si el backend falla, mostramos el mensaje arriba de la tabla.
   const conAviso = (promesa) => promesa.then(() => setErrorAccion('')).catch((e) => setErrorAccion(e.message))
 
   const confirmarEliminar = () => {
@@ -105,7 +100,6 @@ export default function Listado({ items, cargando, error, onEliminar, onCompleta
                     <Chip size="small" label={tarea.categoria} color={COLOR_CATEGORIA[tarea.categoria] ?? 'default'} />
                   </TableCell>
                   <TableCell align="center">
-                    {/* Verdadero / falso: cada clic invierte el valor y lo guarda en MongoDB */}
                     <Button
                       color={tarea.completada ? 'error' : 'primary'}
                       onClick={() => conAviso(onCompletar(tarea.id, !tarea.completada))}
@@ -128,7 +122,6 @@ export default function Listado({ items, cargando, error, onEliminar, onCompleta
         </TableContainer>
       )}
 
-      {/* Eliminar solo necesita confirmación, no una página aparte. */}
       <Dialog open={Boolean(aEliminar)} onClose={() => setAEliminar(null)}>
         <DialogTitle>¿Eliminar tarea?</DialogTitle>
         <DialogContent>

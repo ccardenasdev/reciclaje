@@ -1,5 +1,3 @@
-// components/TarjetaPublicacion.jsx
-// Tarjeta de una publicación. Recibe todo por props y avisa con funciones.
 import { Link as RouterLink } from 'react-router-dom'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'

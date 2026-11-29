@@ -3,8 +3,6 @@ import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { useCrud } from './hooks/useCrud'
 
-// Si existe VITE_API_URL (archivo .env.local), los datos van a MongoDB por el backend.
-// Si no, se usa el .json de prueba (así la página de Vercel sigue funcionando sin backend).
 const API = import.meta.env.VITE_API_URL
 
 import Inicio from './pages/Inicio'
@@ -21,13 +19,10 @@ import TareasCrear from './pages/tareas/Crear'
 import TareasEditar from './pages/tareas/Editar'
 
 export default function App() {
-  // El estado vive aquí, en el componente que no se desmonta al navegar.
   const publicaciones = useCrud(API ? `${API}/publicaciones` : '/data/publicaciones.json')
   const precios = useCrud('/data/precios.json')
-  // Las tareas se borran de verdad (DELETE real), no se desactivan como las publicaciones.
   const tareas = useCrud(API ? `${API}/tareas` : '/data/tareas.json', { borradoLogico: false })
 
-  // Verdadero / falso: marcar o desmarcar una tarea como completada.
   const completarTarea = (id, completada) => tareas.actualizar(id, { completada })
 
   return (

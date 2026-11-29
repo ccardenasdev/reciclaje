@@ -1,5 +1,3 @@
-// components/FormularioPublicacion.jsx
-// Formulario controlado que se reutiliza para Crear y para Editar.
 import { useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Autocomplete from '@mui/material/Autocomplete'
@@ -29,13 +27,11 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
   const [form, setForm] = useState({ ...vacio, ...inicial })
   const [errores, setErrores] = useState({})
 
-  // Un solo manejador para todos los campos de texto.
   const cambiar = (e) => {
     const { name, value } = e.target
     setForm({ ...form, [name]: value })
   }
 
-  // Al elegir un aparato, la unidad pasa a "unidades".
   const cambiarTipo = (e) => {
     const tipo = e.target.value
     const info = buscarTipo(precios, tipo)
@@ -43,8 +39,6 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
     setForm({ ...form, tipo, unidad })
   }
 
-  // Leemos la foto como texto (dataURL) y la achicamos a máximo 1000 px en JPG,
-  // porque una foto de celular (3-5 MB) pasaría el límite de 2 MB del backend.
   const cambiarFoto = (e) => {
     const archivo = e.target.files[0]
     if (!archivo) return
@@ -86,7 +80,6 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
   const info = buscarTipo(precios, form.tipo)
   const precio = form.tipo ? calcularPrecio(precios, form) : null
 
-  // Si la publicación tiene un barrio que no está en la lista (datos viejos), lo agregamos para no perderlo.
   const opcionesBarrio = form.barrio && !BARRIOS.some((b) => b.barrio === form.barrio)
     ? [{ barrio: form.barrio, grupo: 'Otro' }, ...BARRIOS]
     : BARRIOS
@@ -121,7 +114,6 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
           </ToggleButtonGroup>
         </Stack>
 
-        {/* Desplegable con buscador: barrios de Medellín agrupados por comuna + Valle de Aburrá */}
         <Autocomplete
           options={opcionesBarrio}
           groupBy={(opcion) => opcion.grupo}
@@ -158,7 +150,6 @@ export default function FormularioPublicacion({ inicial = vacio, precios, textoB
           )}
         </div>
 
-        {/* Funcionalidad 2: precio estimado en vivo mientras el vendedor llena el formulario */}
         {form.tipo && (
           <div className="precio-vivo">
             {precio !== null ? (

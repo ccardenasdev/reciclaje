@@ -3,8 +3,6 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
 
-// El menú se escribe una sola vez para todas las páginas.
-// NavLink agrega la clase "active" para resaltar la página actual (ver index.css).
 const enlaces = [
   { to: '/', texto: 'Inicio', end: true },
   { to: '/publicaciones', texto: 'Publicaciones', end: true },
@@ -15,7 +13,6 @@ const enlaces = [
 export default function Layout() {
   return (
     <Box className="app">
-      {/* Fondo animado: manchas de luz y partículas flotando */}
       <div className="fondo" aria-hidden="true">
         <span className="mancha mancha-1" />
         <span className="mancha mancha-2" />
@@ -50,7 +47,6 @@ export default function Layout() {
       </header>
 
       <Container maxWidth="lg" sx={{ py: 5, position: 'relative' }}>
-        {/* Aquí se dibuja la página que corresponde a la URL actual. */}
         <Outlet />
       </Container>
 

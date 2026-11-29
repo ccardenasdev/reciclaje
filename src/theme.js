@@ -1,6 +1,5 @@
 import { createTheme } from '@mui/material/styles'
 
-// Tema de Material UI con los colores de ReciclaConecta (verde reciclaje + verde neón).
 const theme = createTheme({
   palette: {
     mode: 'dark',
@@ -18,7 +17,6 @@ const theme = createTheme({
     h4: { fontFamily: '"Outfit", sans-serif', fontWeight: 800 },
     h5: { fontFamily: '"Outfit", sans-serif', fontWeight: 800 },
     h6: { fontFamily: '"Outfit", sans-serif', fontWeight: 800 },
-    // Quitamos los BOTONES EN MAYÚSCULAS que trae MUI por defecto.
     button: { textTransform: 'none', fontWeight: 700 },
   },
   components: {

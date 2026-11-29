@@ -1,4 +1,3 @@
-// pages/tareas/Crear.jsx  ·  Create
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
@@ -12,9 +11,7 @@ export default function Crear({ onCrear }) {
 
   const guardar = async (datos) => {
     try {
-      // Toda tarea nueva empieza sin completar.
       await onCrear({ ...datos, completada: false })
-      // navigate() porque la navegación es consecuencia de una acción, no de un clic en un enlace.
       navigate('/tareas')
     } catch (e) {
       setError(e.message)

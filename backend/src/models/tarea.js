@@ -1,9 +1,7 @@
 import mongoose from 'mongoose'
 
-// Valores permitidos para categoria (una sola fuente de verdad, igual que CATEGORIAS en el ejemplo de clase).
 export const CATEGORIAS = ['Importante', 'Urgente', 'Prioridad']
 
-// "urgente", "URGENTE" o " urgente " -> "Urgente" (antes de validar el enum)
 const normalizarCategoria = (v) => {
   if (typeof v !== 'string') return v
   const t = v.trim().toLowerCase()
@@ -26,7 +24,6 @@ const tareaSchema = new mongoose.Schema(
       default: 'Importante',
       set: normalizarCategoria,
     },
-    // Verdadero / falso: ¿la tarea ya se hizo?
     completada: { type: Boolean, default: false },
   },
   { timestamps: true, toJSON: { virtuals: true, versionKey: false } },

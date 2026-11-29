@@ -5,7 +5,6 @@ import Cubo3D from '../components/Cubo3D'
 import Tarjeta3D from '../components/Tarjeta3D'
 import { calcularPrecio, formatoPesos, aKilos } from '../utils/precio'
 
-// Los pasos como arreglo, para dibujarlos con .map() en vez de repetir JSX.
 const pasos = [
   ['📸', 'Publica tu material', 'Elige el tipo, escribe la cantidad, sube una foto y pon tu barrio.'],
   ['🧮', 'Mira cuánto vale', 'Calculamos un precio estimado con una tabla de referencia por kilo.'],
