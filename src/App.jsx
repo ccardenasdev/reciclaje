@@ -13,6 +13,8 @@ import NoEncontrada from './pages/NoEncontrada'
 import Ingresar from './pages/cuenta/Ingresar'
 import Registro from './pages/cuenta/Registro'
 import Panel from './pages/panel/Panel'
+import Documentos from './pages/panel/Documentos'
+import Verificacion from './pages/admin/Verificacion'
 
 import PublicacionesListado from './pages/publicaciones/Listado'
 import PublicacionesCrear from './pages/publicaciones/Crear'
@@ -86,6 +88,11 @@ export default function App() {
 
         <Route path="panel" element={<RutaProtegida />}>
           <Route index element={<Panel publicaciones={publicaciones.items} />} />
+          <Route path="documentos" element={<Documentos />} />
+        </Route>
+
+        <Route path="admin" element={<RutaProtegida soloAdmin />}>
+          <Route path="verificacion" element={<Verificacion />} />
         </Route>
 
         <Route path="tareas">
