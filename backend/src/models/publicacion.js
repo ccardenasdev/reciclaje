@@ -35,4 +35,10 @@ const publicacionSchema = new mongoose.Schema(
   { timestamps: true, toJSON: { virtuals: true, versionKey: false } },
 )
 
+publicacionSchema.pre('validate', function () {
+  if (this.estado === 'vendido' && !this.ofertaElegida) {
+    this.invalidate('ofertaElegida', 'ofertaElegida es obligatoria cuando la publicación está vendida')
+  }
+})
+
 export const Publicacion = mongoose.model('Publicacion', publicacionSchema, 'publicaciones')

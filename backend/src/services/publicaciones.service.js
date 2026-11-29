@@ -12,8 +12,11 @@ export function crear(datos) {
   return Publicacion.create({ ...datos, activo: true, estado: 'disponible', ofertas: [], ofertaElegida: null })
 }
 
-export function actualizar(id, datos) {
-  return Publicacion.findByIdAndUpdate(id, datos, { new: true, runValidators: true })
+export async function actualizar(id, datos) {
+  const publicacion = await Publicacion.findById(id)
+  if (!publicacion) return null
+  publicacion.set(datos)
+  return publicacion.save()
 }
 
 export function desactivar(id) {

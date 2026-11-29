@@ -111,8 +111,8 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
             <Paper className="panel-vidrio trato-cerrado">
               <span className="trato-icono flotar">🤝</span>
               <h2>¡Trato cerrado!</h2>
-              <p className="trato-precio">{formatoPesos(publicacion.ofertaElegida.precio)}</p>
-              <p>Precio final con <strong>{publicacion.ofertaElegida.comprador}</strong></p>
+              <p className="trato-precio">{formatoPesos(publicacion.ofertaElegida?.precio ?? 0)}</p>
+              <p>Precio final con <strong>{publicacion.ofertaElegida?.comprador ?? 'el comprador'}</strong></p>
 
               <div className="datos-entrega">
                 <h3>Datos para coordinar</h3>
@@ -122,7 +122,7 @@ export default function Detalle({ items, precios, cargando, onActualizar }) {
                 <p>📍 Barrio: {publicacion.barrio}</p>
                 <p>
                   🚚{' '}
-                  {publicacion.ofertaElegida.recoge
+                  {publicacion.ofertaElegida?.recoge
                     ? 'El comprador pasa a recoger el material.'
                     : 'El vendedor debe llevar el material al comprador.'}
                 </p>

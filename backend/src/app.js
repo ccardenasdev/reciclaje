@@ -26,7 +26,7 @@ app.use('/tareas', tareasRoutes)
 
 app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }))
 
-app.use((error, req, res, next) => {
+app.use((error, req, res, _next) => {
   console.error(error)
   if (error.type === 'entity.parse.failed') return res.status(400).json({ error: 'El JSON enviado no es válido' })
   if (error.type === 'entity.too.large') return res.status(413).json({ error: 'La foto es demasiado pesada' })

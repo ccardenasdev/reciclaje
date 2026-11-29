@@ -11,7 +11,7 @@ if (total > 0) {
 } else {
   const ruta = new URL('../../public/data/publicaciones.json', import.meta.url)
   const datos = JSON.parse(await readFile(ruta, 'utf-8'))
-  const limpios = datos.map(({ id, ...resto }) => resto)
+  const limpios = datos.map(({ id: _idJson, ...resto }) => resto)
   await Publicacion.insertMany(limpios)
   console.log(`Se cargaron ${limpios.length} publicaciones.`)
 }
