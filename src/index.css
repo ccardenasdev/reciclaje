@@ -2150,3 +2150,33 @@ body {
     margin-top: 10px;
   }
 }
+
+.selector-precio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.selector-precio .selector-etiqueta {
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.selector-precio .selector-boton {
+  width: 48px;
+  height: 48px;
+  font-size: 1.6rem;
+  border: 1px solid rgba(124, 255, 107, 0.4);
+  color: var(--neon);
+}
+
+.selector-precio input {
+  text-align: center;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.4rem;
+}
+
+.selector-precio .selector-error {
+  color: #ff6b6b;
+}

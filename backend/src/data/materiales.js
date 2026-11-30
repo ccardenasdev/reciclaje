@@ -1,19 +1,19 @@
 // Única fuente de verdad para validar quién vende y quién compra cada material.
 // Debe coincidir con public/data/precios.json (lo revisa src/pruebas/permisos.test.js).
 export const MATERIALES = [
-  { tipo: 'Cartón', nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
-  { tipo: 'Papel de archivo', nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
-  { tipo: 'Plástico PET', nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
-  { tipo: 'Tapas plásticas', nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
-  { tipo: 'Vidrio', nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
-  { tipo: 'Aluminio', nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
-  { tipo: 'Chatarra (metal)', nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
-  { tipo: 'Cobre', nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
-  { tipo: 'Aparato para reutilizar', nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
-  { tipo: 'Electrónicos', nivelPermiso: 'verificado', permisoCompra: 'registro_gestor_raee', permisoVentaEmpresa: null },
-  { tipo: 'Aceite de cocina usado', nivelPermiso: 'verificado', permisoCompra: 'inscripcion_gestor_acu', permisoVentaEmpresa: 'inscripcion_generador_acu' },
-  { tipo: 'Aceite de motor usado', nivelPermiso: 'recoleccion', permisoCompra: 'permiso_acopiador_aceite_usado', permisoVentaEmpresa: null },
-  { tipo: 'Residuos hospitalarios', nivelPermiso: 'recoleccion', permisoCompra: 'licencia_ambiental', permisoVentaEmpresa: 'registro_generador_respel' },
+  { tipo: 'Cartón', precioKilo: 450, nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
+  { tipo: 'Papel de archivo', precioKilo: 600, nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
+  { tipo: 'Plástico PET', precioKilo: 1200, nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
+  { tipo: 'Tapas plásticas', precioKilo: 1500, nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
+  { tipo: 'Vidrio', precioKilo: 150, nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
+  { tipo: 'Aluminio', precioKilo: 4000, nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
+  { tipo: 'Chatarra (metal)', precioKilo: 900, nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
+  { tipo: 'Cobre', precioKilo: 28000, nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
+  { tipo: 'Aparato para reutilizar', precioKilo: 0, nivelPermiso: 'libre', permisoCompra: null, permisoVentaEmpresa: null },
+  { tipo: 'Electrónicos', precioKilo: 0, nivelPermiso: 'verificado', permisoCompra: 'registro_gestor_raee', permisoVentaEmpresa: null },
+  { tipo: 'Aceite de cocina usado', precioKilo: 0, nivelPermiso: 'verificado', permisoCompra: 'inscripcion_gestor_acu', permisoVentaEmpresa: 'inscripcion_generador_acu' },
+  { tipo: 'Aceite de motor usado', precioKilo: 0, nivelPermiso: 'recoleccion', permisoCompra: 'permiso_acopiador_aceite_usado', permisoVentaEmpresa: null },
+  { tipo: 'Residuos hospitalarios', precioKilo: 0, nivelPermiso: 'recoleccion', permisoCompra: 'licencia_ambiental', permisoVentaEmpresa: 'registro_generador_respel' },
 ]
 
 export const TIPOS = MATERIALES.map((m) => m.tipo)
@@ -28,6 +28,22 @@ export const NOMBRE_PERMISO = {
 }
 
 export const buscarMaterial = (tipo) => MATERIALES.find((m) => m.tipo === tipo)
+
+export const KILOS_POR_BOLSA = 3
+// Como en las apps de transporte: nadie puede ofertar por debajo del 70 % del precio de referencia.
+export const PORCENTAJE_MINIMO = 0.7
+
+export function precioEstimado(tipo, cantidad, unidad) {
+  const material = buscarMaterial(tipo)
+  if (!material?.precioKilo) return null
+  const kilos = (Number(cantidad) || 0) * (unidad === 'bolsas' ? KILOS_POR_BOLSA : 1)
+  return Math.round(kilos * material.precioKilo)
+}
+
+export function precioMinimo(tipo, cantidad, unidad) {
+  const estimado = precioEstimado(tipo, cantidad, unidad)
+  return estimado === null ? 0 : Math.round(estimado * PORCENTAJE_MINIMO)
+}
 
 export const modalidadDe = (tipo) => (buscarMaterial(tipo)?.nivelPermiso === 'recoleccion' ? 'recoleccion' : 'venta')
 

@@ -3,7 +3,7 @@ import * as service from '../services/publicaciones.service.js'
 import { idValido, limpiar, responderError } from '../utils/http.js'
 
 // Estos campos solo cambian por sus propias rutas (ofertas, trato) o salen de la cuenta del usuario.
-const NO_EDITABLES = ['vendedorId', 'vendedor', 'telefono', 'correo', 'ofertas', 'ofertaElegida', 'estado', 'modalidad']
+const NO_EDITABLES = ['vendedorId', 'vendedor', 'telefono', 'correo', 'ofertas', 'ofertaElegida', 'estado', 'modalidad', 'precioMinimo']
 
 function soloEditables(body) {
   const datos = limpiar(body)
@@ -111,6 +111,8 @@ export async function ofertar(req, res, next) {
       if (!(precio >= 0)) return res.status(400).json({ error: 'La tarifa no puede ser negativa' })
     } else if (!(precio > 0)) {
       return res.status(400).json({ error: 'El precio debe ser mayor a 0' })
+    } else if (precio < publicacion.precioMinimo) {
+      return res.status(400).json({ error: `La oferta mínima para esta publicación es ${publicacion.precioMinimo}`, minimo: publicacion.precioMinimo })
     }
     const actualizada = await service.agregarOferta(publicacion, req.usuario, { precio, fechaPropuesta, recoge: req.body?.recoge })
     res.status(201).json(service.ocultarContacto(actualizada, req.usuario))

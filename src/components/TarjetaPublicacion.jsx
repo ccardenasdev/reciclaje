@@ -7,11 +7,12 @@ import Tarjeta3D from './Tarjeta3D'
 import { useSesion } from '../context/sesion'
 import { puedeAdministrar } from '../utils/api'
 import { NIVEL_PERMISO } from '../utils/permisos'
-import { buscarTipo, calcularPrecio, formatoPesos, textoCantidad } from '../utils/precio'
+import { buscarTipo, calcularPrecio, formatoPesos, precioPedidoDe, textoCantidad } from '../utils/precio'
 
 export default function TarjetaPublicacion({ publicacion, precios, onEliminar, onRestaurar }) {
   const info = buscarTipo(precios, publicacion.tipo)
   const precio = calcularPrecio(precios, publicacion)
+  const pedido = precioPedidoDe(precios, publicacion)
   const nivel = NIVEL_PERMISO[info?.nivelPermiso]
   const recoleccion = info?.nivelPermiso === 'recoleccion'
   const vendido = publicacion.estado === 'vendido'
@@ -48,10 +49,10 @@ export default function TarjetaPublicacion({ publicacion, precios, onEliminar, o
               <small>Esto no se vende</small>
               <strong className="texto-oferta">Solicitud de recolección</strong>
             </>
-          ) : precio !== null ? (
+          ) : pedido ? (
             <>
-              <small>Precio estimado</small>
-              <strong>{formatoPesos(precio)}</strong>
+              <small>{precio !== null && pedido !== precio ? `Pide · estimado ${formatoPesos(precio)}` : 'Pide'}</small>
+              <strong>{formatoPesos(pedido)}</strong>
             </>
           ) : (
             <>

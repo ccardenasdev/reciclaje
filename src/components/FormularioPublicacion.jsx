@@ -10,9 +10,10 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
 import HojaPreparacion from './HojaPreparacion'
+import SelectorPrecio from './SelectorPrecio'
 import { BARRIOS } from '../data/barrios'
 import { faltaParaVender, NOMBRE_PERMISO } from '../utils/permisos'
-import { buscarTipo, calcularPrecio, formatoPesos } from '../utils/precio'
+import { buscarTipo, calcularMinimo, calcularPrecio, formatoPesos, redondearCien } from '../utils/precio'
 
 const vacio = {
   tipo: '',
@@ -21,10 +22,11 @@ const vacio = {
   unidad: 'kg',
   barrio: '',
   foto: '',
+  precioPedido: '',
 }
 
 export default function FormularioPublicacion({ inicial = vacio, precios, usuario, textoBoton, onGuardar, onCancelar, aviso }) {
-  const [form, setForm] = useState({ ...vacio, ...inicial })
+  const [form, setForm] = useState({ ...vacio, ...inicial, precioPedido: inicial.precioPedido ? String(inicial.precioPedido) : '' })
   const [errores, setErrores] = useState({})
 
   const cambiar = (e) => {
@@ -66,6 +68,7 @@ export default function FormularioPublicacion({ inicial = vacio, precios, usuari
     if (form.titulo.trim().length < 4) nuevos.titulo = 'Escribe un título de al menos 4 letras'
     if (!(Number(form.cantidad) > 0)) nuevos.cantidad = 'La cantidad debe ser mayor a 0'
     if (!form.barrio) nuevos.barrio = 'Elige tu barrio o municipio'
+    if (minimo > 0 && Number(precioPedido) < minimo) nuevos.precioPedido = `Tu precio no puede ser menor a ${formatoPesos(minimo)}`
     setErrores(nuevos)
     return Object.keys(nuevos).length === 0
   }
@@ -74,12 +77,16 @@ export default function FormularioPublicacion({ inicial = vacio, precios, usuari
     e.preventDefault()
     if (!validar()) return
     const { tipo, titulo, cantidad, unidad, barrio, foto } = form
-    onGuardar({ tipo, titulo: titulo.trim(), cantidad: Number(cantidad), unidad, barrio, foto })
+    onGuardar({ tipo, titulo: titulo.trim(), cantidad: Number(cantidad), unidad, barrio, foto, precioPedido: recoleccion ? 0 : Number(precioPedido) || 0 })
   }
 
   const info = buscarTipo(precios, form.tipo)
   const faltaVender = form.tipo ? faltaParaVender(precios, usuario, form.tipo) : null
   const precio = form.tipo ? calcularPrecio(precios, form) : null
+  const minimo = form.tipo ? calcularMinimo(precios, form) : 0
+  const recoleccion = info?.nivelPermiso === 'recoleccion'
+  // Mientras el vendedor no toque su precio, sigue al recomendado (como en las apps de transporte).
+  const precioPedido = form.precioPedido !== '' ? form.precioPedido : precio ? String(precio) : ''
 
   const opcionesBarrio = form.barrio && !BARRIOS.some((b) => b.barrio === form.barrio)
     ? [{ barrio: form.barrio, grupo: 'Otro' }, ...BARRIOS]
@@ -148,21 +155,30 @@ export default function FormularioPublicacion({ inicial = vacio, precios, usuari
           )}
         </div>
 
-        {form.tipo && (
+        {form.tipo && (recoleccion ? (
           <div className="precio-vivo">
-            {info?.nivelPermiso === 'recoleccion' ? (
-              <span>Solicitud de recolección: no hay precio por kilo. Un gestor autorizado la acepta y propone la fecha.</span>
-            ) : precio !== null ? (
-              <>
-                <span>Precio estimado según la tabla de referencia</span>
-                <strong>{formatoPesos(precio)}</strong>
-                {form.unidad === 'bolsas' && <small>Calculado con 3 kg por bolsa aprox.</small>}
-              </>
-            ) : (
-              <span>Para este tipo no se calcula precio por kilo: los compradores te harán sus ofertas.</span>
-            )}
+            <span>Solicitud de recolección: no hay precio por kilo. Un gestor autorizado la acepta y propone la fecha.</span>
           </div>
-        )}
+        ) : precio ? (
+          <div className="precio-vivo">
+            <span>Precio estimado según la tabla de referencia</span>
+            <strong>{formatoPesos(precio)}</strong>
+            {form.unidad === 'bolsas' && <small>Calculado con 3 kg por bolsa aprox.</small>}
+            <SelectorPrecio etiqueta="¿Cuánto pides?" valor={precioPedido} recomendado={precio} minimo={minimo}
+              error={errores.precioPedido} onCambiar={(valor) => setForm({ ...form, precioPedido: valor })}
+              sugerencias={[
+                { texto: 'Mínimo', valor: minimo },
+                { texto: 'Recomendado', valor: precio },
+                { texto: '+15 %', valor: redondearCien(precio * 1.15) },
+              ]} />
+          </div>
+        ) : (
+          <div className="precio-vivo">
+            <span>Para este tipo no se calcula precio por kilo: los compradores te harán sus ofertas.</span>
+            <SelectorPrecio etiqueta="¿Cuánto pides? (opcional)" valor={precioPedido}
+              onCambiar={(valor) => setForm({ ...form, precioPedido: valor })} />
+          </div>
+        ))}
 
         {info?.nivelPermiso && info.nivelPermiso !== 'libre' && (
           <Alert severity={info.nivelPermiso === 'recoleccion' ? 'error' : 'warning'}>

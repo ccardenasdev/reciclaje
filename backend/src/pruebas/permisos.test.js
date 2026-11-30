@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 
-import { MATERIALES, modalidadDe, puedeComprar, puedeVender } from '../data/materiales.js'
+import { MATERIALES, modalidadDe, precioEstimado, precioMinimo, puedeComprar, puedeVender } from '../data/materiales.js'
 
 const persona = (permisos = []) => ({ tipoPersona: 'natural', permisos })
 const empresa = (permisos = []) => ({ tipoPersona: 'empresa', permisos })
@@ -83,7 +83,7 @@ test('precios.json del frontend coincide con materiales.js del backend', async (
   const ruta = new URL('../../../public/data/precios.json', import.meta.url)
   const precios = JSON.parse(await readFile(ruta, 'utf-8'))
   assert.deepEqual(
-    precios.map(({ tipo, nivelPermiso, permisoCompra, permisoVentaEmpresa }) => ({ tipo, nivelPermiso, permisoCompra, permisoVentaEmpresa })),
+    precios.map(({ tipo, precioKilo, nivelPermiso, permisoCompra, permisoVentaEmpresa }) => ({ tipo, precioKilo, nivelPermiso, permisoCompra, permisoVentaEmpresa })),
     MATERIALES,
   )
 })
@@ -96,4 +96,12 @@ test('nivel de reciclaje por kilos: Bronce, Plata y Oro', async () => {
   assert.equal(nivelPorKilos(199).siguiente, 'Oro')
   assert.equal(nivelPorKilos(500).nivel, 'Oro')
   assert.equal(nivelPorKilos(500).progreso, 1)
+})
+
+test('precio estimado y mínimo (70 %) como en las apps de transporte', () => {
+  assert.equal(precioEstimado('Cartón', 10, 'kg'), 4500)
+  assert.equal(precioMinimo('Cartón', 10, 'kg'), 3150)
+  assert.equal(precioEstimado('Plástico PET', 2, 'bolsas'), 7200)
+  assert.equal(precioEstimado('Electrónicos', 5, 'kg'), null)
+  assert.equal(precioMinimo('Electrónicos', 5, 'kg'), 0)
 })

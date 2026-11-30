@@ -10,10 +10,11 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 
 import EstadoCarga from '../../components/EstadoCarga'
+import SelectorPrecio from '../../components/SelectorPrecio'
 import { useSesion } from '../../context/sesion'
 import { esDueno, puedeAdministrar } from '../../utils/api'
 import { esRecoleccion, faltaParaComprar, NIVEL_PERMISO, NOMBRE_PERMISO } from '../../utils/permisos'
-import { buscarTipo, calcularPrecio, formatoPesos, mejorOferta, textoCantidad } from '../../utils/precio'
+import { buscarTipo, calcularMinimo, calcularPrecio, formatoPesos, mejorOferta, precioPedidoDe, redondearCien, textoCantidad } from '../../utils/precio'
 import NoEncontrada from '../NoEncontrada'
 
 const ofertaVacia = { precio: '', fechaPropuesta: '', recoge: true }
@@ -34,6 +35,8 @@ export default function Detalle({ items, precios, cargando, onAccion }) {
 
   const info = buscarTipo(precios, publicacion.tipo)
   const precio = calcularPrecio(precios, publicacion)
+  const pedido = precioPedidoDe(precios, publicacion)
+  const minimo = publicacion.precioMinimo ?? calcularMinimo(precios, publicacion)
   const nivel = NIVEL_PERMISO[info?.nivelPermiso]
   const recoleccion = publicacion.modalidad === 'recoleccion' || esRecoleccion(precios, publicacion.tipo)
   const faltaComprar = faltaParaComprar(precios, usuario, publicacion.tipo)
@@ -61,8 +64,13 @@ export default function Detalle({ items, precios, cargando, onAccion }) {
     e.preventDefault()
     if (recoleccion && !oferta.fechaPropuesta) return setError('Propón una fecha de recolección')
     if (!recoleccion && !(Number(oferta.precio) > 0)) return setError('El precio debe ser mayor a 0')
+    if (!recoleccion && Number(oferta.precio) < minimo) return setError(`La oferta mínima es ${formatoPesos(minimo)}`)
+    await mandarOferta(Number(oferta.precio) || 0)
+  }
+
+  const mandarOferta = async (valor) => {
     const cuerpo = {
-      precio: Number(oferta.precio) || 0,
+      precio: valor,
       recoge: recoleccion ? true : oferta.recoge,
       fechaPropuesta: oferta.fechaPropuesta || undefined,
     }
@@ -98,13 +106,18 @@ export default function Detalle({ items, precios, cargando, onAccion }) {
           <div className="precio-vivo">
             {recoleccion ? (
               <span>Solicitud de recolección: esto no se vende, se entrega seguro a un gestor autorizado.</span>
-            ) : precio !== null ? (
+            ) : pedido ? (
               <>
-                <span>Precio estimado</span>
-                <strong>{formatoPesos(precio)}</strong>
+                <span>El vendedor pide</span>
+                <strong>{formatoPesos(pedido)}</strong>
+                {precio !== null && (
+                  <small>
+                    Estimado {formatoPesos(precio)}{minimo > 0 && ` · Mínimo ${formatoPesos(minimo)}`}
+                  </small>
+                )}
                 {mejor && (
                   <small>
-                    La mejor oferta está {mejor.precio >= precio ? 'por encima' : 'por debajo'} del estimado.
+                    La mejor oferta está {mejor.precio >= pedido ? 'en o por encima' : 'por debajo'} de lo que pide.
                   </small>
                 )}
               </>
@@ -182,6 +195,7 @@ export default function Detalle({ items, precios, cargando, onAccion }) {
                     {o.id === mejor?.id && <span className="cinta">Mejor oferta</span>}
                     <div className="oferta-info">
                       <strong>{o.comprador}</strong>
+                      {!recoleccion && pedido > 0 && o.precio >= pedido && <Chip size="small" color="primary" label="Acepta el precio pedido" />}
                       <span>
                         {recoleccion ? `📅 ${fechaCorta(o.fechaPropuesta)}` : o.recoge ? '🚚 Recoge el material' : '📦 Hay que llevarlo'}
                         {o.verificado && ' · ✅ Verificado'}
@@ -228,15 +242,33 @@ export default function Detalle({ items, precios, cargando, onAccion }) {
                             slotProps={{ inputLabel: { shrink: true } }}
                             onChange={(e) => setOferta({ ...oferta, fechaPropuesta: e.target.value })} />
                         )}
-                        <TextField label={recoleccion ? 'Tarifa del servicio (opcional)' : 'Precio ofrecido'} type="number"
-                          value={oferta.precio} onChange={(e) => setOferta({ ...oferta, precio: e.target.value })} />
+                        {recoleccion ? (
+                          <TextField label="Tarifa del servicio (opcional)" type="number"
+                            value={oferta.precio} onChange={(e) => setOferta({ ...oferta, precio: e.target.value })} />
+                        ) : (
+                          <>
+                            {pedido > 0 && (
+                              <Button variant="contained" className="boton-3d" disabled={enviando}
+                                onClick={() => mandarOferta(pedido)}>
+                                Aceptar por {formatoPesos(pedido)}
+                              </Button>
+                            )}
+                            <SelectorPrecio etiqueta={pedido ? 'O propón tu precio' : 'Precio ofrecido'} valor={oferta.precio}
+                              recomendado={precio} minimo={minimo}
+                              onCambiar={(valor) => setOferta({ ...oferta, precio: valor })}
+                              sugerencias={pedido ? [
+                                { texto: '−10 %', valor: Math.max(minimo, redondearCien(pedido * 0.9)) },
+                                { texto: '+10 %', valor: redondearCien(pedido * 1.1) },
+                              ] : []} />
+                          </>
+                        )}
                         {!recoleccion && (
                           <FormControlLabel label="Recojo el material"
                             control={<Checkbox checked={oferta.recoge}
                               onChange={(e) => setOferta({ ...oferta, recoge: e.target.checked })} />} />
                         )}
                         <Button type="submit" variant="contained" className="boton-3d" disabled={enviando}>
-                          {recoleccion ? 'Aceptar recolección' : 'Enviar oferta'}
+                          {recoleccion ? 'Aceptar recolección' : 'Enviar contraoferta'}
                         </Button>
                       </Stack>
                     </form>

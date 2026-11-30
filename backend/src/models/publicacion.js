@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { TIPOS, modalidadDe } from '../data/materiales.js'
+import { TIPOS, modalidadDe, precioEstimado, precioMinimo } from '../data/materiales.js'
 
 export { TIPOS }
 
@@ -31,6 +31,8 @@ const publicacionSchema = new mongoose.Schema(
     activo: { type: Boolean, default: true },
     estado: { type: String, enum: ['disponible', 'vendido'], default: 'disponible' },
     modalidad: { type: String, enum: ['venta', 'recoleccion'], default: 'venta' },
+    precioPedido: { type: Number, default: 0, min: [0, 'el precio no puede ser negativo'] },
+    precioMinimo: { type: Number, default: 0 },
     ofertas: { type: [ofertaSchema], default: [] },
     ofertaElegida: { type: ofertaSchema, default: null },
   },
@@ -40,6 +42,13 @@ const publicacionSchema = new mongoose.Schema(
 publicacionSchema.pre('validate', function () {
   // La modalidad sale del material: el cliente no la puede elegir.
   this.modalidad = modalidadDe(this.tipo)
+  // El mínimo lo calcula el servidor con la tabla de referencia: el vendedor no lo puede bajar.
+  this.precioMinimo = this.modalidad === 'recoleccion' ? 0 : precioMinimo(this.tipo, this.cantidad, this.unidad)
+  if (this.modalidad === 'recoleccion') this.precioPedido = 0
+  else if (!this.precioPedido) this.precioPedido = precioEstimado(this.tipo, this.cantidad, this.unidad) ?? 0
+  if (this.precioPedido && this.precioPedido < this.precioMinimo) {
+    this.invalidate('precioPedido', `precioPedido no puede ser menor al mínimo (${this.precioMinimo})`)
+  }
   if (this.estado === 'vendido' && !this.ofertaElegida) {
     this.invalidate('ofertaElegida', 'ofertaElegida es obligatoria cuando la publicación está vendida')
   }
