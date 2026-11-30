@@ -1987,139 +1987,10 @@ body {
   }
 }
 
-.figura-escena {
-  display: grid;
-  place-items: center;
-  min-height: 460px;
-  perspective: 1400px;
-}
-
-.figura-pila {
-  position: relative;
-  width: 240px;
-  height: 240px;
-  transform-style: preserve-3d;
-  transform: rotateX(58deg) rotateZ(-35deg);
-}
-
-.figura-girando {
-  animation: girar-pila 18s linear infinite;
-}
-
-@keyframes girar-pila {
-  to {
-    transform: rotateX(58deg) rotateZ(325deg);
-  }
-}
-
-.capa {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: auto;
-  border-radius: 20px;
-  background: var(--capa-color);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 18px 30px rgba(0, 0, 0, 0.35);
-  transition: transform 0.12s linear;
-  transform-style: preserve-3d;
-}
-
-.capa-icono {
-  font-size: 3rem;
-}
-
-.capa-etiqueta {
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  margin-left: 16px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
-  transform: rotateZ(35deg);
-}
-
-.capa-hojas {
-  background: repeating-linear-gradient(0deg, #ffffff 0 16px, #cfe0f5 16px 18px);
-}
-
-.capa-espiral {
-  background: transparent;
-  border: 10px dotted var(--capa-color);
-  box-shadow: none;
-}
-
-.capa-botella {
-  width: 130px;
-  height: 230px;
-  border-radius: 60px 60px 30px 30px;
-  opacity: 0.92;
-}
-
-.capa-banda {
-  width: 150px;
-  height: 80px;
-  border-radius: 10px;
-}
-
-.capa-tapa {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-}
-
-.capa-tarjeta {
-  background:
-    linear-gradient(90deg, transparent 48%, #ffd24d 48% 52%, transparent 52%) 0 0 / 40px 40px,
-    linear-gradient(0deg, transparent 48%, #ffd24d 48% 52%, transparent 52%) 0 0 / 40px 40px,
-    var(--capa-color);
-}
-
-.capa-liquido {
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffe08a, var(--capa-color) 60%);
-}
-
-.capa-agujas {
-  background: repeating-linear-gradient(45deg, transparent 0 18px, var(--capa-color) 18px 21px);
-  box-shadow: none;
-}
-
-.capa-guardian {
-  width: 180px;
-  height: 220px;
-  border-radius: 24px;
-}
-
 @media (max-width: 767px) {
   .portada-contenido {
     grid-template-columns: 1fr;
     gap: 12px;
-  }
-
-  .figura-escena {
-    min-height: 320px;
-  }
-
-  .figura-pila {
-    width: 170px;
-    height: 170px;
-  }
-
-  .capa-botella {
-    width: 95px;
-    height: 170px;
-  }
-
-  .capa-etiqueta {
-    font-size: 0.7rem;
   }
 
   .portada-seccion {
@@ -2128,8 +1999,154 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .figura-girando,
   .portada-baja {
     animation: none !important;
+  }
+}
+
+.portada-pegajosa {
+  display: block;
+  min-height: 230vh;
+  padding: 0;
+}
+
+.portada-fija {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 90px 24px 40px;
+}
+
+.portada-avance {
+  width: min(320px, 60%);
+  height: 4px;
+  margin: 28px auto 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tinta) 18%, transparent);
+}
+
+.portada-avance span {
+  display: block;
+  height: 100%;
+  background: var(--tinta);
+  opacity: 0.7;
+}
+
+.despiece {
+  display: grid;
+  place-items: center;
+  min-height: 470px;
+}
+
+.despiece-escenario {
+  position: relative;
+  width: 340px;
+  height: 460px;
+}
+
+.despiece-parte {
+  position: absolute;
+  top: 0;
+  left: 0;
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.35));
+  will-change: transform;
+}
+
+.despiece-parte .parte-svg {
+  display: block;
+  overflow: visible;
+}
+
+.despiece-flotar .parte-svg {
+  animation: pieza-flotar 4.5s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+@keyframes pieza-flotar {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.despiece-etiqueta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(6, 18, 12, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+@media (max-width: 767px) {
+  .despiece {
+    min-height: 360px;
+  }
+
+  .despiece-escenario {
+    transform: scale(0.74);
+    transform-origin: top center;
+    height: 360px;
+  }
+
+  .portada-pegajosa {
+    min-height: 200vh;
+  }
+
+  .portada-fija {
+    padding-top: 80px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .despiece-flotar .parte-svg {
+    animation: none !important;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 768px) {
+  .despiece {
+    min-height: 380px;
+  }
+
+  .despiece-escenario {
+    transform: scale(0.8);
+    transform-origin: center;
+  }
+
+  .portada-fija {
+    padding-top: 76px;
+    padding-bottom: 16px;
+  }
+
+  .portada-texto h2 {
+    font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  }
+
+  .portada-texto > p {
+    font-size: 1rem;
+  }
+
+  .portada-texto .hoja-preparacion {
+    margin: 10px 0;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+
+  .portada-avance {
+    margin-top: 10px;
   }
 }

@@ -1,28 +1,24 @@
-import { useRef } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import Button from '@mui/material/Button'
 
 import Numero from '../components/Numero'
 import TablaPermisos from '../components/TablaPermisos'
-import FiguraCapas from '../components/portada/FiguraCapas'
+import FiguraDespiece from '../components/portada/FiguraDespiece'
 import SeccionMaterial from '../components/portada/SeccionMaterial'
-import { CAPAS_HERO, SECCIONES } from '../data/portada'
-import { useProgresoScroll } from '../hooks/useProgresoScroll'
+import { FIGURAS } from '../data/figuras'
+import { SECCIONES } from '../data/portada'
 import { aKilos } from '../utils/precio'
 
 export default function Inicio({ publicaciones, precios }) {
-  const heroRef = useRef(null)
-  const progresoHero = useProgresoScroll(heroRef)
-
   const activas = publicaciones.filter((p) => p.activo)
   const kilos = activas.filter((p) => ['kg', 'bolsas'].includes(p.unidad)).reduce((t, p) => t + aKilos(p.cantidad, p.unidad), 0)
   const ofertas = activas.reduce((t, p) => t + p.ofertas.length, 0)
 
   return (
     <div className="portada">
-      <section ref={heroRef} className="portada-seccion portada-hero" style={{ '--fondo': '#061a12', '--tinta': '#eafbef' }}>
+      <section className="portada-seccion portada-hero" style={{ '--fondo': '#061a12', '--tinta': '#eafbef' }}>
         <div className="portada-contenido">
-          <FiguraCapas capas={CAPAS_HERO} progreso={0.35 + progresoHero * 0.4} distancia={40} girando />
+          <FiguraDespiece partes={FIGURAS.hero} progreso={0.8} flotar />
           <div className="portada-texto">
             <span className="pildora">♻ Medellín recicla con precio justo</span>
             <h1 className="titulo-hero">
